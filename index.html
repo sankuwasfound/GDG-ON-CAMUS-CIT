@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en" class="splash-pending">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#080808" />
+    <meta name="description" content="Meet the people, teams and ideas shaping Google Developer Groups on Campus at Cambridge Institute of Technology, Bengaluru." />
+    <meta property="og:title" content="GDG on Campus · Cambridge Institute of Technology" />
+    <meta property="og:description" content="A campus community to learn, build, connect and grow through technology." />
+    <meta property="og:type" content="website" />
+    <link rel="preload" as="image" href="/gdg-cit-wordmark-intro.png" />
+    <link rel="icon" type="image/png" sizes="512x512" href="/favicon.png?v=6" />
+    <link rel="apple-touch-icon" href="/favicon.png?v=6" />
+    <link rel="stylesheet" href="/src/style.css" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet" />
+    <title>GDG on Campus · Cambridge Institute of Technology</title>
+  </head>
+  <body>
+    <div id="intro-splash" class="intro-splash" role="status" aria-label="Loading GDG on Campus at Cambridge Institute of Technology">
+      <div class="splash-decor" aria-hidden="true">
+        <img class="splash-symbol splash-symbol--brackets" src="/loading-elements/brackets-yellow.png" alt="" />
+        <img class="splash-symbol splash-symbol--arrow" src="/loading-elements/arrow-red.png" alt="" />
+        <img class="splash-symbol splash-symbol--braces" src="/loading-elements/braces-mint.png" alt="" />
+        <img class="splash-symbol splash-symbol--quotes" src="/loading-elements/quotes-blue.png" alt="" />
+        <img class="splash-symbol splash-symbol--paren" src="/loading-elements/paren-pink.png" alt="" />
+        <img class="splash-symbol splash-symbol--hash" src="/loading-elements/hash-blue.png" alt="" />
+
+        <!-- Additional accents fill the perimeter while keeping the wordmark and bar clear. -->
+        <img class="splash-symbol splash-symbol--brackets-2" src="/loading-elements/brackets-yellow.png" alt="" />
+        <img class="splash-symbol splash-symbol--hash-2" src="/loading-elements/hash-blue.png" alt="" />
+        <img class="splash-symbol splash-symbol--quotes-2" src="/loading-elements/quotes-blue.png" alt="" />
+        <img class="splash-symbol splash-symbol--paren-2" src="/loading-elements/paren-pink.png" alt="" />
+        <img class="splash-symbol splash-symbol--arrow-2" src="/loading-elements/arrow-red.png" alt="" />
+        <img class="splash-symbol splash-symbol--braces-2" src="/loading-elements/braces-mint.png" alt="" />
+        <img class="splash-symbol splash-symbol--quotes-3" src="/loading-elements/quotes-blue.png" alt="" />
+        <img class="splash-symbol splash-symbol--brackets-3" src="/loading-elements/brackets-yellow.png" alt="" />
+        <img class="splash-symbol splash-symbol--hash-3" src="/loading-elements/hash-blue.png" alt="" />
+        <img class="splash-symbol splash-symbol--paren-3" src="/loading-elements/paren-pink.png" alt="" />
+        <img class="splash-symbol splash-symbol--arrow-3" src="/loading-elements/arrow-red.png" alt="" />
+        <img class="splash-symbol splash-symbol--braces-3" src="/loading-elements/braces-mint.png" alt="" />
+      </div>
+      <div class="splash-loader">
+        <img
+          class="splash-wordmark"
+          src="/gdg-cit-wordmark-intro.png"
+          alt="Google Developer Groups · Cambridge Institute of Technology"
+          fetchpriority="high"
+          decoding="async"
+        />
+        <div class="splash-progress" role="progressbar" aria-label="Loading website" aria-valuemin="0" aria-valuemax="100">
+          <span class="splash-progress-fill"></span>
+        </div>
+      </div>
+    </div>
+    <div id="app"></div>
+    <script type="module" src="/src/splash.js"></script>
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>
