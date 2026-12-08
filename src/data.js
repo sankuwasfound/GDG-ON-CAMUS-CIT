@@ -495,7 +495,7 @@ export default {
           "photoUrl": "/assets/aistudio/Yashika_G_S_125fd1bd.webp",
           "accent": "red",
           "socials": {
-            "linkedin": "https://www.linkedin.com/in/yashika-s-4bb224382",
+            "linkedin": "https://www.linkedin.com/in/yashika-g-s-4bb224382/",
             "github": "https://github.com/Yashika-gs2007",
             "instagram": "https://www.instagram.com/yashu.uu067/"
           }
