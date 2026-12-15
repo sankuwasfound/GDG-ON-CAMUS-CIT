@@ -507,7 +507,7 @@ export default {
           "teamId": "cybersecurity-blockchain",
           "name": "Saathvik Somaling Myaginakeri",
           "subtitle": "Cybersecurity & Blockchain",
-          "photoUrl": "/assets/aistudio/Saathvik_Somaling_Myaginakeri.webp",
+          "photoUrl": "/assets/aistudio/saathvik-somaling-myaginakeri.webp",
           "accent": "red",
           "socials": {
             "instagram": "https://www.instagram.com/saathvik________/",
