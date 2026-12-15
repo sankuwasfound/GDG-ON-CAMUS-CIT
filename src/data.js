@@ -499,6 +499,21 @@ export default {
             "github": "https://github.com/Yashika-gs2007",
             "instagram": "https://www.instagram.com/yashu.uu067/"
           }
+        },
+        {
+          "id": "cybersecurity-blockchain-member-saathvik-somaling-myaginakeri",
+          "index": "04",
+          "role": "Member",
+          "teamId": "cybersecurity-blockchain",
+          "name": "Saathvik Somaling Myaginakeri",
+          "subtitle": "Cybersecurity & Blockchain",
+          "photoUrl": "/assets/aistudio/Saathvik_Somaling_Myaginakeri.webp",
+          "accent": "red",
+          "socials": {
+            "instagram": "https://www.instagram.com/saathvik________/",
+            "github": "https://github.com/saathvik173",
+            "linkedin": "https://www.linkedin.com/in/saathvik-myaginakeri-351662335/"
+          }
         }
       ]
     },
