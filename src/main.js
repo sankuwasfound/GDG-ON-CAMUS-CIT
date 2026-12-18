@@ -222,6 +222,25 @@ function renderApp() {
         <a class="hero-scroll" href="#about"><span>SCROLL TO EXPLORE</span>${icon('down')}</a>
       </section>
 
+      <div class="community-marquee" aria-hidden="true">
+        <div class="community-marquee-track">
+          <div class="community-marquee-group">
+            <span>LEARN BY BUILDING</span><i></i>
+            <span>MAKE IDEAS REAL</span><i></i>
+            <span>SHARE WHAT YOU KNOW</span><i></i>
+            <span>GROW TOGETHER</span><i></i>
+            <span>GDG ON CAMPUS · CIT BENGALURU</span><i></i>
+          </div>
+          <div class="community-marquee-group">
+            <span>LEARN BY BUILDING</span><i></i>
+            <span>MAKE IDEAS REAL</span><i></i>
+            <span>SHARE WHAT YOU KNOW</span><i></i>
+            <span>GROW TOGETHER</span><i></i>
+            <span>GDG ON CAMPUS · CIT BENGALURU</span><i></i>
+          </div>
+        </div>
+      </div>
+
       <section class="intro-phase" id="about">
         <div class="shell intro-layout">
           <div class="intro-heading reveal"><p class="eyebrow"><span class="eyebrow-dot"></span> A LITTLE ABOUT US</p><h2>A place to learn.<br /><span>A community to grow.</span></h2></div>
@@ -621,9 +640,22 @@ const teamCurrent = document.querySelector('.team-current');
 const teamFoot = document.querySelector('.team-stage-foot-right');
 const teamDots = [...document.querySelectorAll('[data-team-dot]')];
 let scrollFrame = 0;
+let activeTeamIndex = -1;
+let teamScrollMetrics = { top: 0, distance: 1, maxTranslate: 0 };
+
+function refreshTeamScrollMetrics() {
+  if (!teamSection || !teamStage || !teamTrack) return;
+  teamScrollMetrics = {
+    top: teamSection.getBoundingClientRect().top + window.scrollY,
+    distance: Math.max(1, teamSection.offsetHeight - window.innerHeight),
+    maxTranslate: Math.max(0, teamTrack.scrollWidth - teamStage.clientWidth),
+  };
+}
 
 function setTeamIndex(index) {
   const safe = Math.min(data.TEAMS.length - 1, Math.max(0, index));
+  if (safe === activeTeamIndex) return;
+  activeTeamIndex = safe;
   teamDots.forEach((dot, i) => dot.classList.toggle('is-active', i === safe));
   teamTrack?.querySelectorAll('[data-team-panel]').forEach((panel, i) => {
     panel.classList.toggle('is-active', i === safe);
@@ -636,13 +668,11 @@ function setTeamIndex(index) {
 
 function updateTeamScroll() {
   scrollFrame = 0;
-  if (!teamSection || !teamStage || !teamTrack) return;
-  if (window.innerWidth <= 900) return;
-  const rect = teamSection.getBoundingClientRect();
-  const scrollDistance = teamSection.offsetHeight - window.innerHeight;
-  const progress = Math.max(0, Math.min(1, -rect.top / Math.max(1, scrollDistance)));
-  const maxTranslate = Math.max(0, teamTrack.scrollWidth - teamStage.clientWidth);
-  teamTrack.style.transform = `translate3d(${-maxTranslate * progress}px, 0, 0)`;
+  if (!teamSection || !teamStage || !teamTrack || window.innerWidth <= 900) return;
+  const progress = Math.max(0, Math.min(1,
+    (window.scrollY - teamScrollMetrics.top) / teamScrollMetrics.distance
+  ));
+  teamTrack.style.transform = `translate3d(${-teamScrollMetrics.maxTranslate * progress}px, 0, 0)`;
   setTeamIndex(Math.min(data.TEAMS.length - 1, Math.floor(progress * data.TEAMS.length)));
 }
 
@@ -650,15 +680,20 @@ function requestTeamScrollUpdate() {
   if (!scrollFrame) scrollFrame = window.requestAnimationFrame(updateTeamScroll);
 }
 
+function handleTeamResize() {
+  refreshTeamScrollMetrics();
+  requestTeamScrollUpdate();
+}
+
 window.addEventListener('scroll', requestTeamScrollUpdate, { passive: true });
-window.addEventListener('resize', requestTeamScrollUpdate);
+window.addEventListener('resize', handleTeamResize, { passive: true });
+refreshTeamScrollMetrics();
 teamDots.forEach((dot) => dot.addEventListener('click', () => {
   if (window.innerWidth <= 900) {
     document.querySelector(`[data-team-panel="${CSS.escape(data.TEAMS[Number(dot.dataset.teamDot)].id)}"]`)?.scrollIntoView({ behavior: reducedMotion ? 'auto' : 'smooth', inline: 'start', block: 'nearest' });
   } else if (teamSection) {
     const index = Number(dot.dataset.teamDot);
-    const distance = teamSection.offsetHeight - window.innerHeight;
-    const destination = window.scrollY + teamSection.getBoundingClientRect().top + (distance * index / (data.TEAMS.length - 1));
+    const destination = teamScrollMetrics.top + (teamScrollMetrics.distance * index / (data.TEAMS.length - 1));
     window.scrollTo({ top: destination, behavior: reducedMotion ? 'auto' : 'smooth' });
   }
 }));
