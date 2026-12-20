@@ -1457,7 +1457,14 @@
         setTimeout(() => {
           curtainLeft.style.display = 'none';
           curtainRight.style.display = 'none';
-          window.parent.postMessage({ type: 'gdg-cit-intro-complete' },       function resetSequence() {
+          window.parent.postMessage(
+            { type: 'gdg-cit-intro-complete' },
+            window.location.origin
+          );
+        }, 920);
+      }
+
+      function resetSequence() {
         state.elapsed = 0;
         state.lastBeatTriggered = 0;
         state.confettiTriggered = false;
