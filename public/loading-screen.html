@@ -438,19 +438,7 @@
     .aura-pill.a4 { background: var(--g-green); }
 
     /* Thin rotating HUD reticle rings behind emblem */
-    .hud-rings {
-      position: absolute;
-      left: 50%;
-      top: 50%;
-      width: 240px;
-      height: 240px;
-      transform: translate(-50%, -50%) scale(0.5);
-      opacity: 0;
-      pointer-events: none;
-      z-index: -1;
-      will-change: transform, opacity;
-    }
-    .ring-spin-cw {
+.ring-spin-cw {
       transform-origin: center;
       animation: spin-cw 14s linear infinite;
     }
@@ -624,18 +612,7 @@
       color: var(--logo-title);
       font-variant-numeric: tabular-nums;
     }
-
-    /* Impact Flash Overlay */
-    #impact-flash {
-      position: absolute;
-      inset: 0;
-      background: linear-gradient(120deg, rgba(66,133,244,0.22), rgba(234,67,53,0.22), rgba(251,188,4,0.22), rgba(52,168,83,0.22));
-      opacity: 0;
-      pointer-events: none;
-      z-index: 16;
-    }
-
-    /* =========================================================
+/* =========================================================
        SPLIT-CURTAIN SHUTTER TRANSITION & MOCK LANDING
        ========================================================= */
     .curtain {
@@ -882,7 +859,122 @@
         height: 28px;
       }
     }
-  </style>
+  .gdg-shape {
+  display: block;
+  filter: drop-shadow(5px 6px 0 rgba(32, 33, 36, 0.18));
+}
+.gdg-shape--blue-ring {
+  width: 96px;
+  height: 96px;
+  border: 12px solid #4285F4;
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 5px #FDF8EE;
+}
+.gdg-shape--red-tile {
+  width: 66px;
+  height: 66px;
+  border: 3px solid #202124;
+  border-radius: 17px;
+  background: #EA4335;
+  box-shadow: 7px 7px 0 #202124;
+}
+.gdg-shape--yellow-star {
+  width: 116px;
+  height: 116px;
+}
+.gdg-shape--green-blob {
+  width: 88px;
+  height: 76px;
+  border: 3px solid #202124;
+  border-radius: 58% 42% 36% 64% / 48% 40% 60% 52%;
+  background: #34A853;
+  box-shadow: 6px 7px 0 rgba(32, 33, 36, 0.9);
+}
+.gdg-shape--pink-loops {
+  width: 132px;
+  height: 112px;
+}
+.gdg-shape--blue-plus {
+  width: 78px;
+  height: 78px;
+}
+.gdg-shape--dot-cluster {
+  position: relative;
+  width: 104px;
+  height: 82px;
+  filter: drop-shadow(4px 5px 0 rgba(32, 33, 36, 0.15));
+}
+.gdg-shape--dot-cluster i {
+  position: absolute;
+  display: block;
+  width: 34px;
+  height: 34px;
+  border: 3px solid #202124;
+  border-radius: 50%;
+}
+.gdg-shape--dot-cluster i:nth-child(1) { top: 5px; left: 4px; background: #4285F4; }
+.gdg-shape--dot-cluster i:nth-child(2) { top: 37px; left: 35px; background: #FBBC04; }
+.gdg-shape--dot-cluster i:nth-child(3) { top: 2px; left: 67px; background: #EA4335; }
+.gdg-shape--dot-cluster i:nth-child(4) { top: 47px; left: 77px; width: 22px; height: 22px; background: #34A853; }
+.gdg-shape--red-wave {
+  width: 140px;
+  height: 82px;
+}
+
+
+/* Floating GDGoC doodles reused from the main website artwork. */
+.loader-doodles {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  overflow: hidden;
+  pointer-events: none;
+  opacity: .9;
+}
+.loader-doodles .gdg-drop {
+  position: absolute;
+  left: var(--doodle-x, 50%);
+  top: var(--doodle-y, 50%);
+  display: block;
+  width: max-content;
+  height: max-content;
+  opacity: var(--doodle-opacity, .78);
+  transform-origin: center;
+  animation: loader-doodle-float var(--doodle-duration, 17s) ease-in-out var(--doodle-delay, 0s) infinite;
+}
+.loader-doodles .gdg-shape {
+  transform: scale(var(--doodle-scale, .5));
+  transform-origin: center;
+}
+@keyframes loader-doodle-float {
+  0%, 100% {
+    transform: translate3d(-50%, -50%, 0) rotate(var(--doodle-rotation, -8deg)) translateY(-8px);
+  }
+  50% {
+    transform: translate3d(calc(-50% + 8px), calc(-50% + 12px), 0) rotate(calc(var(--doodle-rotation, -8deg) + 10deg));
+  }
+}
+@media (max-width: 640px) {
+  .loader-doodles .gdg-drop:nth-child(n+25) { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .loader-doodles .gdg-drop { animation: none; }
+}
+
+  
+    /* Clean presentation: keep DOM nodes because the loader choreography updates them. */
+    .ticker-ribbon,
+    .telemetry,
+    .color-bands,
+    .aura-bands {
+      display: none !important;
+      visibility: hidden !important;
+      opacity: 0 !important;
+      animation: none !important;
+      pointer-events: none !important;
+    }
+
+</style>
 </head>
 <body>
 
@@ -897,6 +989,37 @@
     <div class="bg-grid-dots"></div>
     <div class="bg-grid-lines"></div>
     <div class="bg-vignette"></div>
+
+    <!-- Ambient GDG doodles, reusing the website artwork -->
+    <div class="loader-doodles" id="loader-doodles" aria-hidden="true">
+      <span class="gdg-drop gdg-drop--blue-ring"><span class="gdg-shape gdg-shape--blue-ring"></span></span>
+      <span class="gdg-drop gdg-drop--red-tile"><span class="gdg-shape gdg-shape--red-tile"></span></span>
+      <span class="gdg-drop gdg-drop--yellow-star">
+        <svg class="gdg-shape gdg-shape--yellow-star" viewBox="0 0 120 120" focusable="false" aria-hidden="true">
+          <path d="M60 5 73 39 109 24 94 59 117 82 79 84 60 116 43 83 5 89 27 59 8 30 47 39Z" fill="#FBBC04" stroke="#202124" stroke-width="4" stroke-linejoin="round"/>
+        </svg>
+      </span>
+      <span class="gdg-drop gdg-drop--green-blob"><span class="gdg-shape gdg-shape--green-blob"></span></span>
+      <span class="gdg-drop gdg-drop--pink-loops">
+        <svg class="gdg-shape gdg-shape--pink-loops" viewBox="0 0 132 112" focusable="false" aria-hidden="true">
+          <path d="M12 58c0-25 19-45 43-45 20 0 33 14 33 33 0 17-12 29-28 29-13 0-22-9-22-21 0-9 7-16 16-16" fill="none" stroke="#FF64A2" stroke-width="13" stroke-linecap="round"/>
+          <path d="M70 67c0-24 18-42 39-42 9 0 15 6 15 15 0 10-8 17-18 17" fill="none" stroke="#FF64A2" stroke-width="13" stroke-linecap="round"/>
+        </svg>
+      </span>
+      <span class="gdg-drop gdg-drop--blue-plus">
+        <svg class="gdg-shape gdg-shape--blue-plus" viewBox="0 0 90 90" focusable="false" aria-hidden="true">
+          <path d="M45 10v70M10 45h70" fill="none" stroke="#4285F4" stroke-width="15" stroke-linecap="round"/>
+        </svg>
+      </span>
+      <span class="gdg-drop gdg-drop--dot-cluster">
+        <span class="gdg-shape gdg-shape--dot-cluster"><i></i><i></i><i></i><i></i></span>
+      </span>
+      <span class="gdg-drop gdg-drop--red-wave">
+        <svg class="gdg-shape gdg-shape--red-wave" viewBox="0 0 150 86" focusable="false" aria-hidden="true">
+          <path d="M6 54c18-48 35-48 51 0s34 48 51 0 25-48 36-20" fill="none" stroke="#EA4335" stroke-width="13" stroke-linecap="round"/>
+        </svg>
+      </span>
+    </div>
 
     <!-- Kinetic Top & Bottom Marquees -->
     <div id="ticker-top" class="ticker-ribbon ticker-top" aria-hidden="true">
@@ -959,7 +1082,6 @@
 
     <!-- Canvas for particles, speed lines & click-to-burst shockwaves -->
     <canvas id="fx-canvas"></canvas>
-    <div id="impact-flash"></div>
 
     <!-- Center Hero Lockup -->
     <div class="hero-center-wrap">
@@ -971,20 +1093,7 @@
           <div class="aura-pill a3"></div>
           <div class="aura-pill a4"></div>
         </div>
-
-        <!-- Thin rotating HUD reticle rings -->
-        <svg class="hud-rings" id="hud-rings" viewBox="0 0 240 240" fill="none">
-          <circle class="ring-spin-cw" cx="120" cy="120" r="108" stroke="var(--logo-rim)" stroke-width="1.5" stroke-dasharray="18 10 4 10"/>
-          <circle class="ring-spin-ccw" cx="120" cy="120" r="88" stroke="var(--g-blue)" stroke-width="1" stroke-opacity="0.45" stroke-dasharray="6 14"/>
-          <g stroke="var(--logo-subtitle)" stroke-width="2" stroke-opacity="0.55">
-            <path d="M24 38 V24 H38"/>
-            <path d="M202 24 H216 V38"/>
-            <path d="M24 202 V216 H38"/>
-            <path d="M202 216 H216 V202"/>
-          </g>
-        </svg>
-
-        <!-- Intact GDG < > Emblem + Full Wordmark -->
+<!-- Intact GDG < > Emblem + Full Wordmark -->
         <div class="logo-lockup" id="logo-lockup">
           <div class="emblem-slot" id="emblem-slot">
             <!-- Exact Verified GDG < > Inline SVG -->
@@ -1071,7 +1180,6 @@
       const layer3 = document.getElementById('layer-3');
       const heroCard = document.getElementById('hero-card');
       const auraBands = document.getElementById('aura-bands');
-      const hudRings = document.getElementById('hud-rings');
       const emblemSlot = document.getElementById('emblem-slot');
       const wordmarkMask = document.getElementById('wordmark-mask');
       const wordmarkInner = document.getElementById('wordmark-inner');
@@ -1079,7 +1187,6 @@
       const loaderFill = document.getElementById('loader-fill');
       const loaderPct = document.getElementById('loader-pct');
       const statusText = document.getElementById('status-text');
-      const impactFlash = document.getElementById('impact-flash');
       const telBeat = document.getElementById('tel-beat');
       const telTime = document.getElementById('tel-time');
       const curtainLeft = document.getElementById('curtain-left');
@@ -1292,6 +1399,38 @@
       }
       populateStickers();
 
+
+      // Reuse the website's GDG doodles throughout the loading screen from frame one.
+      const loaderDoodles = document.getElementById('loader-doodles');
+      if (loaderDoodles) {
+        const seeds = Array.from(loaderDoodles.children);
+        const positions = [
+          [5, 11], [16, 19], [32, 9], [67, 8], [84, 14], [96, 11],
+          [4, 29], [14, 43], [86, 37], [97, 28], [6, 63], [16, 78],
+          [30, 91], [45, 94], [61, 91], [77, 93], [91, 82], [98, 62],
+          [27, 24], [74, 22], [89, 25], [10, 55], [92, 51], [24, 81],
+          [76, 79], [3, 43], [97, 43], [39, 15], [58, 14], [7, 88],
+          [93, 91], [22, 94], [82, 8], [49, 7]
+        ];
+        const totalDoodles = 34;
+        for (let i = seeds.length; i < totalDoodles; i++) {
+          loaderDoodles.appendChild(seeds[i % seeds.length].cloneNode(true));
+        }
+        Array.from(loaderDoodles.children).forEach((node, i) => {
+          const [x, y] = positions[i % positions.length];
+          const compact = window.innerWidth <= 640;
+          node.style.setProperty('--doodle-x', x + '%');
+          node.style.setProperty('--doodle-y', y + '%');
+          node.style.setProperty('--doodle-duration', (13 + (i * 7 % 11)) + 's');
+          node.style.setProperty('--doodle-delay', (-((i * 1.17) % 13)) + 's');
+          node.style.setProperty('--doodle-rotation', (((i * 19) % 34) - 17) + 'deg');
+          node.style.setProperty('--doodle-opacity', (0.58 + (i % 4) * 0.09).toFixed(2));
+          node.style.setProperty('--doodle-scale', compact
+            ? (0.30 + (i % 4) * 0.045).toFixed(3)
+            : (0.42 + (i % 5) * 0.055).toFixed(3));
+        });
+      }
+
       // -------------------------------------------------------
       // CANVAS PARTICLE & CLICK-TO-BURST SHOCKWAVE SYSTEM
       // -------------------------------------------------------
@@ -1434,8 +1573,6 @@
           // Compact 2.5s loop mode
           stage.classList.add('quick-loop-active');
           colorBands.style.opacity = 0;
-          hudRings.style.opacity = 0.7;
-          hudRings.style.transform = 'translate(-50%, -50%) scale(1)';
           auraBands.style.opacity = 0.35 + Math.sin(t * Math.PI * 2) * 0.2;
           auraBands.style.transform = 'translate(-50%, -50%) scaleX(1)';
           emblemSlot.style.opacity = 1;
@@ -1501,9 +1638,6 @@
           auraBands.style.opacity = 0;
         }
 
-        const ringP = clamp01((t - 2.15) / 0.6);
-        hudRings.style.opacity = ringP * (1 - clamp01((t - 4.1) / 0.55) * 0.6);
-        hudRings.style.transform = `translate(-50%, -50%) scale(${0.6 + easeOutCubic(ringP) * 0.4})`;
 
         // BEAT 4 (3.7s – 5.2s): Full Wordmark Kinetic Slide Reveal + Progress Bar
         const showFullWordmark = state.logoMode === 'full';
@@ -1551,12 +1685,9 @@
           if (beatNum === 4) playTone(659.25, 0.14, 'sine', 0.05); // E5
         }
 
-        // BEAT 5 (5.2s – 6.5s): Impact Flash & Celebratory Mini Sticker Burst
+        // BEAT 5 (5.2s – 6.5s): Clean finish cue
         if (t >= 5.2 && !state.confettiTriggered) {
           state.confettiTriggered = true;
-          impactFlash.style.opacity = '0.9';
-          setTimeout(() => { impactFlash.style.transition = 'opacity 0.55s ease'; impactFlash.style.opacity = '0'; }, 40);
-          spawnBurst(window.innerWidth / 2, window.innerHeight / 2, 34, 1.35);
           playTone(783.99, 0.25, 'triangle', 0.06); // G5
           setTimeout(() => playTone(1046.5, 0.3, 'sine', 0.05), 90); // C6
         }
@@ -1595,8 +1726,6 @@
         state.lastBeatTriggered = 0;
         state.confettiTriggered = false;
         state.curtainTriggered = false;
-        impactFlash.style.transition = 'none';
-        impactFlash.style.opacity = '0';
         particles = [];
         shockwaves = [];
         renderTimeline(0);

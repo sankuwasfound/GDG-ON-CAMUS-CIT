@@ -1,6 +1,7 @@
 import data from './data.js';
 
-const COMMUNITY_URL = 'https://gdg.community.dev/gdg-on-campus-cambridge-institute-of-technology-bengaluru-india/';
+const COMMUNITY_URL =
+  'https://gdg.community.dev/gdg-on-campus-cambridge-institute-of-technology-bengaluru-india/';
 
 function buildGmailComposeUrl({ subject = 'GDG on Campus CIT — General enquiry', body = '' } = {}) {
   const params = new URLSearchParams({
@@ -21,395 +22,765 @@ const SITE_URLS = {
   email: buildGmailComposeUrl(),
 };
 
-const escapeHTML = (value = '') => String(value).replace(/[&<>"']/g, (char) => ({
-  '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;',
-}[char]));
+const escapeHTML = (value = '') =>
+  String(value).replace(/[&<>"']/g, (char) =>
+    ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[char])
+  );
 
-const initials = (name = '') => name.split(/\s+/).filter(Boolean).slice(0, 2).map((part) => part[0]).join('').toUpperCase();
-const imagePath = (path = '') => path.replace(/^\//, '/');
-const teamById = Object.fromEntries(data.TEAMS.map((team) => [team.id, team]));
+const GDG_MINI_LOGO = `<svg width="18" height="12" viewBox="0 0 120 78" fill="none" aria-hidden="true" style="display:block;flex-shrink:0;"><rect x="11" y="21" width="44" height="20" rx="10" transform="rotate(-36 33 31)" fill="#EA4335" stroke="#202124" stroke-width="5"/><rect x="11" y="37" width="44" height="20" rx="10" transform="rotate(36 33 47)" fill="#4285F4" stroke="#202124" stroke-width="5"/><rect x="65" y="37" width="44" height="20" rx="10" transform="rotate(-36 87 47)" fill="#FBBC04" stroke="#202124" stroke-width="5"/><rect x="65" y="21" width="44" height="20" rx="10" transform="rotate(36 87 31)" fill="#34A853" stroke="#202124" stroke-width="5"/></svg>`;
 
 function icon(name) {
   const paths = {
     arrow: '<path d="M5 12h14M12 5l7 7-7 7"/>',
+    arrowBack: '<path d="M19 12H5M12 19l-7-7 7-7"/>',
     arrowUpRight: '<path d="M7 17 17 7M7 7h10v10"/>',
-    down: '<path d="M12 5v14m-7-7 7 7 7-7"/>',
     menu: '<path d="M4 7h16M4 12h16M4 17h16"/>',
     close: '<path d="m6 6 12 12M18 6 6 18"/>',
     linkedin: '<path d="M7 9v8M7 6.5v.1M11 17v-8h3.5a3 3 0 0 1 3 3v5M11 12a3 3 0 0 1 6 0"/><rect x="3" y="3" width="18" height="18" rx="4"/>',
     github: '<path d="M9 19c-4.3 1.4-4.3-2.5-6-3m12 6v-3.9a3.4 3.4 0 0 0-.9-2.6c3-.3 6.2-1.5 6.2-6.7A5.2 5.2 0 0 0 19 5.2 4.8 4.8 0 0 0 18.9 2S17.7 1.6 15 3.3a13.5 13.5 0 0 0-7 0C5.3 1.6 4.1 2 4.1 2A4.8 4.8 0 0 0 4 5.2a5.2 5.2 0 0 0-1.4 3.6c0 5.2 3.2 6.4 6.2 6.7a3.4 3.4 0 0 0-.9 2.6V22"/>',
     instagram: '<rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><path d="M17.5 6.5h.01"/>',
     mail: '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/>',
-    image: '<rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/>',
     map: '<path d="M20 10c0 5-8 11-8 11S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.5"/>',
     plus: '<path d="M12 5v14M5 12h14"/>',
-    spark: '<path d="m12 3 1.8 5.6L20 11l-6.2 2.4L12 19l-1.8-5.6L4 11l6.2-2.4L12 3Z"/>',
     users: '<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8"/>',
     code: '<path d="m8 8-4 4 4 4m8-8 4 4-4 4m-2-11-4 14"/>',
-    book: '<path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v17H6.5A2.5 2.5 0 0 1 4 17.5v-12Z"/><path d="M4 17.5A2.5 2.5 0 0 1 6.5 15H20"/>',
     rocket: '<path d="M4.5 16.5c-1.5 1.3-2 4.5-2 4.5s3.2-.5 4.5-2c.7-.8.7-2 0-2.6-.6-.7-1.8-.7-2.5.1Z"/><path d="m12 15-3-3a22 22 0 0 1 2-3.5A12.5 12.5 0 0 1 22 2c0 2.8-.8 7-6.5 11A22 22 0 0 1 12 15Z"/>',
-    globe: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/>',
-    shield: '<path d="M12 22s8-4 8-11V5l-8-3-8 3v6c0 7 8 11 8 11Z"/><path d="m9 12 2 2 4-4"/>',
-    palette: '<circle cx="12" cy="12" r="9"/><circle cx="8" cy="9" r="1"/><circle cx="12" cy="7" r="1"/><circle cx="16" cy="9" r="1"/><path d="M12 21c-1.2-1.4-.7-3 1-3.5 2.2-.7 3.7.9 5-1.5"/>',
-    megaphone: '<path d="m3 11 18-5v12L3 13v-2Z"/><path d="m7 14 2 6h4l-2-7M21 10v4"/>',
+    sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/>',
+    moon: '<path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79Z"/>',
   };
-  return `<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">${paths[name] || paths.spark}</svg>`;
+  return `<svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true">${paths[name] || paths.code}</svg>`;
 }
 
-function socialLinks(socials = {}, name = '') {
-  const options = [
+function socialButtons(socials = {}, name = '', withLabel = false) {
+  const keys = [
     ['linkedin', 'LinkedIn'],
     ['github', 'GitHub'],
     ['instagram', 'Instagram'],
-    ['website', 'Website'],
   ];
-  return options.filter(([key]) => socials?.[key]).map(([key, label]) => {
-    const glyph = key === 'website' ? icon('arrowUpRight') : icon(key);
-    return `<a class="social-link social-link--${key}" href="${escapeHTML(socials[key])}" target="_blank" rel="noopener noreferrer" aria-label="${escapeHTML(name)} on ${label}" title="${label}">${glyph}</a>`;
-  }).join('');
+  return keys
+    .filter(([k]) => socials?.[k])
+    .map(([k, label]) =>
+      withLabel
+        ? `<a href="${escapeHTML(socials[k])}" target="_blank" rel="noopener noreferrer" aria-label="${escapeHTML(name)} on ${label}">${icon(k)}<span>${label}</span></a>`
+        : `<a class="social-link" href="${escapeHTML(socials[k])}" target="_blank" rel="noopener noreferrer" aria-label="${escapeHTML(name)} on ${label}" title="${label}">${icon(k)}</a>`
+    )
+    .join('');
 }
 
-function teamProfileCard(person, teamNames = []) {
-  const teamLabel = teamNames.length ? teamNames.join(' · ') : 'Community';
-  const accent = person.accent || 'blue';
-  return `
-    <article class="person-card" data-accent="${escapeHTML(accent)}">
-      <div class="person-photo-wrap">
-        <img class="person-photo" src="${imagePath(person.photoUrl || '')}" alt="${escapeHTML(person.name)}" loading="lazy" />
-        <span class="person-role">${escapeHTML(person.role || person.subtitle || 'Member')}</span>
-      </div>
-      <div class="person-card-copy">
-        <p class="person-team">${escapeHTML(teamLabel)}</p>
-        <h3>${escapeHTML(person.name)}</h3>
-        <div class="person-socials">${socialLinks(person.socials, person.name)}</div>
-      </div>
-    </article>`;
-}
-
-
-function gdgMarqueeLogo() {
-  return `<svg class="gdg-marquee-logo" viewBox="0 0 120 78" fill="none" aria-hidden="true" focusable="false">
-    <rect x="11" y="21" width="44" height="20" rx="10" transform="rotate(-36 33 31)" fill="#EA4335" stroke="#202124" stroke-width="5"></rect>
-    <rect x="11" y="37" width="44" height="20" rx="10" transform="rotate(36 33 47)" fill="#4285F4" stroke="#202124" stroke-width="5"></rect>
-    <rect x="65" y="37" width="44" height="20" rx="10" transform="rotate(-36 87 47)" fill="#FBBC04" stroke="#202124" stroke-width="5"></rect>
-    <rect x="65" y="21" width="44" height="20" rx="10" transform="rotate(36 87 31)" fill="#34A853" stroke="#202124" stroke-width="5"></rect>
-  </svg>`;
-}
-
-function gdgMarqueeSpark() {
-  return `<svg class="gdg-marquee-spark" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false">
-    <path d="M12 1C12.5 7.5 16.5 11.5 23 12C16.5 12.5 12.5 16.5 12 23C11.5 16.5 7.5 12.5 1 12C7.5 11.5 11.5 7.5 12 1Z"></path>
-  </svg>`;
-}
-
-const gdgMarqueePills = [
-  ['GDGoC CIT', 'blue', 'logo'],
-  ['BUILD • LEARN • CONNECT', 'red', 'spark'],
-  ['AI/ML & ROBOTICS', 'green', 'logo'],
-  ['WEB & DEVOPS', 'yellow', 'spark'],
-  ['CYBER & BLOCKCHAIN', 'pink', 'logo'],
-  ['MARKETING & CURATION', 'blue', 'spark'],
-  ['SOCIAL & UX', 'red', 'logo'],
-  ['CIT BENGALURU', 'green', 'spark'],
-];
-
-function gdgMarqueePillGroup(isClone = false) {
-  const cloneAttrs = isClone ? ' gdg-marquee-group--clone" aria-hidden="true' : '"';
-  return `<div class="gdg-marquee-group${cloneAttrs}">${gdgMarqueePills.map(([label, color, mark]) => `
-    <span class="gdg-marquee-pill gdg-marquee-pill--${color}">
-      ${mark === 'logo' ? gdgMarqueeLogo() : gdgMarqueeSpark()}
-      <span>${label}</span>
-    </span>`).join('')}
-  </div>`;
-}
-
-function gdgMarqueeDecoration(type) {
-  if (type === 'spin') {
-    return `<span class="gdg-marquee-spin"><svg width="20" height="20" viewBox="0 0 32 32" fill="none" aria-hidden="true"><path d="M16 4V28M4 16H28M7.5 7.5L24.5 24.5M24.5 7.5L7.5 24.5" stroke="#1A73E8" stroke-width="2.6" stroke-linecap="round"></path></svg></span>`;
-  }
-  if (type === 'arrow') {
-    return `<svg width="12" height="19" viewBox="0 0 30 48" fill="none" aria-hidden="true"><path d="M24 6C11 9 5 16 5 24C5 32 11 39 24 42V33C17 31 14 28 14 24C14 20 17 17 24 15V6Z" fill="#FFA000" stroke="#1E1E1E" stroke-width="2.5" stroke-linejoin="round"></path></svg>`;
-  }
-  if (type === 'quote') {
-    return `<svg width="19" height="19" viewBox="0 0 44 40" fill="none" aria-hidden="true"><path d="M11 26C7 26 5 23 5 18C5 11 10 6 17 5L18.5 9C14 11 12 13 12 16C15 16 18 18 18 21.5C18 24.5 15 26 11 26Z" fill="#1A73E8" stroke="#1E1E1E" stroke-width="2.4" stroke-linejoin="round"></path><path d="M30 26C26 26 24 23 24 18C24 11 29 6 36 5L37.5 9C33 11 31 13 31 16C34 16 37 18 37 21.5C37 24.5 34 26 30 26Z" fill="#1A73E8" stroke="#1E1E1E" stroke-width="2.4" stroke-linejoin="round"></path></svg>`;
-  }
-  return `<svg width="30" height="11" viewBox="0 0 58 20" fill="none" aria-hidden="true"><circle cx="10" cy="10" r="7" fill="#7ADFFF" stroke="#1E1E1E" stroke-width="2.4"></circle><circle cx="29" cy="10" r="7" fill="#7ADFFF" stroke="#1E1E1E" stroke-width="2.4"></circle><circle cx="48" cy="10" r="7" fill="#7ADFFF" stroke="#1E1E1E" stroke-width="2.4"></circle></svg>`;
-}
-
-const gdgMarqueeOutlines = [
-  ['GDGoC CIT', 'spin'],
-  ['BUILD • LEARN • CONNECT', 'arrow'],
-  ['AI/ML & ROBOTICS', 'quote'],
-  ['WEB & DEVOPS', 'dots'],
-  ['CYBER & BLOCKCHAIN', 'spin'],
-  ['MARKETING & CURATION', 'arrow'],
-  ['SOCIAL & UX', 'quote'],
-  ['CIT BENGALURU', 'dots'],
-];
-
-function gdgMarqueeOutlineGroup(isClone = false) {
-  const cloneAttrs = isClone ? ' gdg-marquee-group--clone" aria-hidden="true' : '"';
-  return `<div class="gdg-marquee-group${cloneAttrs}">${gdgMarqueeOutlines.map(([label, mark]) => `
-    <span class="gdg-marquee-outline-item">
-      <span class="gdg-marquee-outline-text">${label}</span>
-      ${gdgMarqueeDecoration(mark)}
-    </span>`).join('')}
-  </div>`;
-}
-
-function getRosterEntries() {
-  return data.TEAMS.flatMap((team) => {
-    const roster = data.TEAM_ROSTERS[team.id];
-    return [...roster.leaders, ...roster.teammates].map((person) => ({
-      ...person,
-      teamName: team.name,
-      teamId: team.id,
-      accent: team.accent,
-    }));
-  });
-}
-
-const rosterEntries = getRosterEntries();
-const uniqueRoster = [...rosterEntries.reduce((map, person) => {
-  const key = person.name.trim().toLowerCase();
-  if (!map.has(key)) map.set(key, { ...person, teamNames: [person.teamName] });
-  else {
-    const found = map.get(key);
-    if (!found.teamNames.includes(person.teamName)) found.teamNames.push(person.teamName);
-  }
-  return map;
-}, new Map()).values()];
-
-function teamPanel(team, index) {
+const rosterEntries = data.TEAMS.flatMap((team) => {
   const roster = data.TEAM_ROSTERS[team.id];
-  const totalPeople = roster.leaders.length + roster.teammates.length;
-  return `
-    <article class="team-panel team-panel--${escapeHTML(team.accent)} team-panel--variant-${index + 1}" data-team-panel="${escapeHTML(team.id)}" data-team-open="${escapeHTML(team.id)}" role="button" tabindex="0" aria-label="Open ${escapeHTML(team.name)} team page">
-      <div class="team-panel-main">
-        <div class="team-panel-copy">
-          <div class="team-panel-topline"><span>DOMAIN / ${String(index + 1).padStart(2, '0')}</span><span>${String(totalPeople).padStart(2, '0')} PEOPLE</span></div>
-          <h2>${escapeHTML(team.name)}</h2>
-          <p class="team-tagline">${escapeHTML(team.tagline)}</p>
-          <p class="team-description">${escapeHTML(team.description)}</p>
-          <div class="focus-tags">${team.focusAreas.map((area) => `<span>${escapeHTML(area)}</span>`).join('')}</div>
-          <span class="panel-link" aria-hidden="true">Open the team roster ${icon('arrowUpRight')}</span>
-        </div>
-        <div class="team-panel-art team-panel-art--${index + 1}">
-          <div class="team-art-index">${String(index + 1).padStart(2, '0')}<span> / 05</span></div>
-          <div class="team-art-side-note">GDG ON CAMPUS <i></i> CIT</div>
-        </div>
-      </div>
-    </article>`;
-}
-function eventImage(event) {
-  if (event.coverImageUrl) {
-    return `<img class="event-cover-photo" src="${escapeHTML(event.coverImageUrl)}" alt="${escapeHTML(event.title)} — event photograph" loading="lazy" />`;
-  }
-  const accent = event.accent || 'blue';
-  const variant = event.artworkVariant || 'cloud';
-  return `<div class="event-art event-art--${escapeHTML(accent)} event-art--${escapeHTML(variant)}"><span class="event-art-kicker">${escapeHTML(event.category)}</span><strong>${escapeHTML(event.title)}</strong><span class="event-art-mark">${icon('spark')}</span><small>GDG ON CAMPUS · CIT</small></div>`;
+  return [...roster.leaders, ...roster.teammates].map((p) => ({
+    ...p,
+    teamId: team.id,
+    teamName: team.name,
+    accent: team.accent,
+  }));
+});
+
+const uniqueRoster = [
+  ...rosterEntries
+    .reduce((map, person) => {
+      const key = person.name.trim().toLowerCase();
+      if (!map.has(key)) map.set(key, { ...person, teamNames: [person.teamName] });
+      else {
+        const entry = map.get(key);
+        if (!entry.teamNames.includes(person.teamName)) entry.teamNames.push(person.teamName);
+      }
+      return map;
+    }, new Map())
+    .values(),
+];
+
+const teamCount = (id) => {
+  const r = data.TEAM_ROSTERS[id];
+  return r ? r.leaders.length + r.teammates.length : 0;
+};
+
+function memberAboutCopy(person, teamNames = []) {
+  const role = String(person.role || 'Member').toLowerCase();
+  const teams = teamNames.filter(Boolean).join(' and ') || person.teamName || 'the GDG on Campus community';
+  if (role.includes('lead')) return 'Helps guide the ' + teams + ' community, making space for shared learning, practical ideas and collaborative building.';
+  if (role.includes('spoc') || role.includes('point of contact')) return 'Helps connect ' + teams + ' with the wider chapter, keeping communication, participation and collaboration moving.';
+  if (role.includes('coordinator')) return 'Supports the people and planning behind ' + teams + ', helping the community stay connected and make progress together.';
+  return 'A valued part of ' + teams + ', bringing a fresh perspective to shared learning, teamwork and the process of turning ideas into projects.';
 }
 
-function eventCard(event, index) {
+function renderMiniPass(person, teamNames = []) {
+  const accent = person.accent || 'blue';
+  const name = escapeHTML(person.name || 'GDGoC Member');
+  const role = escapeHTML(person.role || 'Member');
+  const teams = teamNames.filter(Boolean);
+  const teamLabel = escapeHTML(teams.join(' · ') || person.teamName || 'Community');
+  const about = escapeHTML(memberAboutCopy(person, teams));
   return `
-    <article class="event-card reveal" data-event-open="${escapeHTML(event.id)}" role="button" tabindex="0" aria-label="View ${escapeHTML(event.title)} event details">
-      <div class="event-visual">${eventImage(event)}<span class="event-index">0${index + 1}</span></div>
-      <div class="event-copy">
-        <div class="event-meta"><span>${escapeHTML(event.category)}</span><time>${escapeHTML(event.date)}</time></div>
-        <h3>${escapeHTML(event.title)}</h3>
-        <p>${escapeHTML(event.summary)}</p>
-        <div class="event-venue">${icon('map')} ${escapeHTML(event.venue)}</div>
-        <span class="event-card-action">Explore event & gallery ${icon('arrowUpRight')}</span>
+    <article class="pass-card id-accent--${escapeHTML(accent)} reveal" tabindex="0" role="button" aria-pressed="false" aria-label="Flip member card for ${name}">
+      <div class="pass-card-inner">
+        <div class="pass-card-face pass-card-front">
+          <div class="pass-strip"><span>GDGoC</span><span class="pass-notch" aria-hidden="true"></span><span>CIT</span></div>
+          <div class="pass-photo-wrap">
+            <img class="pass-photo" src="${escapeHTML(person.photoUrl || '')}" alt="${name}" loading="lazy" decoding="async" />
+            <span class="pass-role">${role}</span>
+          </div>
+          <div class="pass-body">
+            <div><p class="pass-team">${teamLabel}</p><h3>${name}</h3><p class="pass-role-inline">${role}</p></div>
+            <span class="pass-flip-hint">TAP TO MEET ↻</span>
+          </div>
+        </div>
+        <div class="pass-card-face pass-card-back">
+          <div class="pass-back-content">
+            <div class="pass-back-top"><span>GDGoC CIT // MEMBER</span><span class="pass-back-star" aria-hidden="true">✳</span></div>
+            <div class="pass-back-person"><span class="pass-back-role">${role}</span><h3>${name}</h3><p class="pass-back-team">${teamLabel}</p></div>
+            <div class="pass-about-block"><span class="pass-about-label">A LITTLE ABOUT THEM</span><p>${about}</p></div>
+            <div class="pass-back-bottom"><div class="social-row">${socialButtons(person.socials, person.name)}</div><span class="pass-flip-hint">TAP TO RETURN ↺</span></div>
+          </div>
+        </div>
       </div>
     </article>`;
+}
+function renderLeaderBadge(person, serial, accent) {
+  const starColors = { blue: '#FBBC04', green: '#FF64A2', red: '#FBBC04', yellow: '#4285F4' };
+  const star = starColors[accent] || '#FBBC04';
+  return `
+    <div class="id-card-slot id-accent--${escapeHTML(accent)}" tabindex="0" role="button" aria-label="Flip ID badge for ${escapeHTML(person.name)}">
+      <div class="id-card-tilt">
+        <div class="id-card-inner">
+          <div class="id-face">
+            <div class="id-glare" aria-hidden="true"></div>
+            <div class="id-lanyard-band">
+              <span>GDGoC CIT</span>
+              <span class="id-punch-slot" aria-hidden="true"></span>
+              <span>2026–27</span>
+            </div>
+            <div class="id-photo-stage">
+              <svg class="id-corner-star" viewBox="0 0 40 40" fill="none" aria-hidden="true">
+                <path d="M20 2L24.5 15.5L38 20L24.5 24.5L20 38L15.5 24.5L2 20L15.5 15.5L20 2Z" fill="${star}" stroke="#202124" stroke-width="2.5" stroke-linejoin="round"/>
+              </svg>
+              <div class="id-photo-frame">
+                <img src="${escapeHTML(person.photoUrl)}" alt="${escapeHTML(person.name)}" loading="lazy" />
+                <span class="id-corner-tag">PASS // ${serial}</span>
+              </div>
+            </div>
+            <div class="id-meta">
+              <div>
+                <span class="id-role-pill">${escapeHTML(person.role)}</span>
+                <h3 class="id-name">${escapeHTML(person.name)}</h3>
+                <p class="id-sub">GDG on Campus · CIT Bengaluru</p>
+              </div>
+              <div class="id-barcode-row">
+                <span class="id-barcode-bars" aria-hidden="true"></span>
+                <span>GDG-${serial}</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="id-face id-face--back">
+            <div class="id-back-body">
+              <div class="id-back-top">
+                <img src="/gdg-cit-logo.png" alt="GDG logo" style="height:28px;width:auto;" />
+                <span style="font-family:'JetBrains Mono',monospace;font-size:0.68rem;font-weight:700;">CORE // ${serial}</span>
+              </div>
+              <div class="id-back-info">
+                <h4>${escapeHTML(person.name)}</h4>
+                <p>
+                  ROLE: ${escapeHTML(person.role)}<br/>
+                  ACCESS: ALL 05 DOMAINS<br/>
+                  CHAPTER: CAMBRIDGE INST. OF TECH<br/>
+                  DOMAIN: gdgcit.in
+                </p>
+              </div>
+              <div class="id-back-socials">${socialButtons(person.socials, person.name, true)}</div>
+              <div class="id-back-foot">
+                <span>VERIFIED BUILDER</span>
+                <span>TAP TO FLIP ↺</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>`;
+}
+
+function renderEventVisual(event) {
+  if (event.coverImageUrl) {
+    return `<img class="event-cover-photo" src="${escapeHTML(event.coverImageUrl)}" alt="${escapeHTML(event.title)}" loading="lazy" />`;
+  }
+  const color = event.accent || 'blue';
+  return `
+    <div class="event-poster event-poster--${escapeHTML(color)}">
+      <small>${escapeHTML(event.category.toUpperCase())} // CIT</small>
+      <strong>${escapeHTML(event.title)}</strong>
+      <small>GDGoC BENGALURU · ${escapeHTML(event.date)}</small>
+    </div>`;
+}
+
+function renderBanner4() {
+  const row1 = `
+    <span class="b4-pill" style="background:#4285F4;color:#FFFFFF;">${GDG_MINI_LOGO}<span>GDGoC CIT</span></span>
+    <span class="b4-pill" style="background:#EA4335;color:#FFFFFF;"><svg width="13" height="13" viewBox="0 0 24 24" fill="#FFFFFF" aria-hidden="true"><path d="M12 1C12.5 7.5 16.5 11.5 23 12C16.5 12.5 12.5 16.5 12 23C11.5 16.5 7.5 12.5 1 12C7.5 11.5 11.5 7.5 12 1Z"/></svg><span>BUILD • LEARN • CONNECT</span></span>
+    <span class="b4-pill" style="background:#34A853;color:#FFFFFF;">${GDG_MINI_LOGO}<span>AI/ML &amp; ROBOTICS</span></span>
+    <span class="b4-pill" style="background:#FBBC04;color:#202124;"><svg width="13" height="13" viewBox="0 0 24 24" fill="#202124" aria-hidden="true"><path d="M12 1C12.5 7.5 16.5 11.5 23 12C16.5 12.5 12.5 16.5 12 23C11.5 16.5 7.5 12.5 1 12C7.5 11.5 11.5 7.5 12 1Z"/></svg><span>WEB &amp; DEVOPS</span></span>
+    <span class="b4-pill" style="background:#FF64A2;color:#FFFFFF;">${GDG_MINI_LOGO}<span>CYBER &amp; BLOCKCHAIN</span></span>
+    <span class="b4-pill" style="background:#4285F4;color:#FFFFFF;"><svg width="13" height="13" viewBox="0 0 24 24" fill="#FFFFFF" aria-hidden="true"><path d="M12 1C12.5 7.5 16.5 11.5 23 12C16.5 12.5 12.5 16.5 12 23C11.5 16.5 7.5 12.5 1 12C7.5 11.5 11.5 7.5 12 1Z"/></svg><span>MARKETING &amp; CURATION</span></span>
+    <span class="b4-pill" style="background:#EA4335;color:#FFFFFF;">${GDG_MINI_LOGO}<span>SOCIAL &amp; UX</span></span>
+    <span class="b4-pill" style="background:#34A853;color:#FFFFFF;"><svg width="13" height="13" viewBox="0 0 24 24" fill="#FFFFFF" aria-hidden="true"><path d="M12 1C12.5 7.5 16.5 11.5 23 12C16.5 12.5 12.5 16.5 12 23C11.5 16.5 7.5 12.5 1 12C7.5 11.5 11.5 7.5 12 1Z"/></svg><span>CIT BENGALURU</span></span>`;
+
+  const row2 = `
+    <span class="b4-outline-item"><span class="b4-outline-text">GDGoC CIT</span><span class="anim-spin inline-flex-item"><svg width="20" height="20" viewBox="0 0 32 32" fill="none"><path d="M16 4V28M4 16H28M7.5 7.5L24.5 24.5M24.5 7.5L7.5 24.5" stroke="#1A73E8" stroke-width="2.6" stroke-linecap="round"/></svg></span></span>
+    <span class="b4-outline-item"><span class="b4-outline-text">BUILD • LEARN • CONNECT</span><svg width="12" height="19" viewBox="0 0 30 48" fill="none"><path d="M24 6C11 9 5 16 5 24C5 32 11 39 24 42V33C17 31 14 28 14 24C14 20 17 17 24 15V6Z" fill="#FFA000" stroke="#1E1E1E" stroke-width="2.5" stroke-linejoin="round"/></svg></span>
+    <span class="b4-outline-item"><span class="b4-outline-text">AI/ML &amp; ROBOTICS</span><svg width="19" height="19" viewBox="0 0 44 40" fill="none"><path d="M11 26C7 26 5 23 5 18C5 11 10 6 17 5L18.5 9C14 11 12 13 12 16C15 16 18 18 18 21.5C18 24.5 15 26 11 26Z" fill="#1A73E8" stroke="#1E1E1E" stroke-width="2.4" stroke-linejoin="round"/><path d="M30 26C26 26 24 23 24 18C24 11 29 6 36 5L37.5 9C33 11 31 13 31 16C34 16 37 18 37 21.5C37 24.5 34 26 30 26Z" fill="#1A73E8" stroke="#1E1E1E" stroke-width="2.4" stroke-linejoin="round"/></svg></span>
+    <span class="b4-outline-item"><span class="b4-outline-text">WEB &amp; DEVOPS</span><svg width="30" height="11" viewBox="0 0 58 20" fill="none"><circle cx="10" cy="10" r="7" fill="#7ADFFF" stroke="#1E1E1E" stroke-width="2.4"/><circle cx="29" cy="10" r="7" fill="#7ADFFF" stroke="#1E1E1E" stroke-width="2.4"/><circle cx="48" cy="10" r="7" fill="#7ADFFF" stroke="#1E1E1E" stroke-width="2.4"/></svg></span>
+    <span class="b4-outline-item"><span class="b4-outline-text">CYBER &amp; BLOCKCHAIN</span><span class="anim-spin inline-flex-item"><svg width="20" height="20" viewBox="0 0 32 32" fill="none"><path d="M16 4V28M4 16H28M7.5 7.5L24.5 24.5M24.5 7.5L7.5 24.5" stroke="#1A73E8" stroke-width="2.6" stroke-linecap="round"/></svg></span></span>
+    <span class="b4-outline-item"><span class="b4-outline-text">MARKETING &amp; CURATION</span><svg width="12" height="19" viewBox="0 0 30 48" fill="none"><path d="M24 6C11 9 5 16 5 24C5 32 11 39 24 42V33C17 31 14 28 14 24C14 20 17 17 24 15V6Z" fill="#FFA000" stroke="#1E1E1E" stroke-width="2.5" stroke-linejoin="round"/></svg></span>
+    <span class="b4-outline-item"><span class="b4-outline-text">SOCIAL &amp; UX</span><svg width="30" height="11" viewBox="0 0 58 20" fill="none"><circle cx="10" cy="10" r="7" fill="#7ADFFF" stroke="#1E1E1E" stroke-width="2.4"/><circle cx="29" cy="10" r="7" fill="#7ADFFF" stroke="#1E1E1E" stroke-width="2.4"/><circle cx="48" cy="10" r="7" fill="#7ADFFF" stroke="#1E1E1E" stroke-width="2.4"/></svg></span>`;
+
+  return `
+    <div class="b4-stage" aria-hidden="true">
+      <div class="marquee-viewport" style="--base-dur:28s;">
+        <div class="marquee-track">${row1}</div>
+        <div class="marquee-track">${row1}</div>
+      </div>
+      <div class="marquee-viewport" style="--base-dur:32s;">
+        <div class="marquee-track opp">${row2}</div>
+        <div class="marquee-track opp">${row2}</div>
+      </div>
+    </div>`;
+}
+
+function renderBentoGrid() {
+  return `
+    <div id="bentoGrid" class="bento-grid layout-classic">
+      <article class="domain-card card-ai" tabindex="0" role="button" data-domain="ai-ml-robotics">
+        <div class="card-top">
+          <span class="card-index">01</span>
+          <span class="card-affordance"><span class="pin-dot"></span><span>${teamCount('ai-ml-robotics')} builders</span><span class="card-plus">+</span></span>
+        </div>
+        <div class="card-body">
+          <h3 class="card-title">AI/ML &amp; Robotics</h3>
+          <p class="card-sub">Models, vision &amp; autonomous bots</p>
+        </div>
+        <div class="card-sticker" style="--s-rot:-6deg;--s-rot-hover:3deg;" aria-hidden="true">
+          <svg width="164" height="150" viewBox="0 0 116 106" fill="none">
+            <path d="M40 12H30C21 12 17 18 17 27V40L6 53L17 66V79C17 88 21 94 30 94H40V77H33V64L24 53L33 42V29H40V12Z" fill="#D3F8D6" stroke="#202124" stroke-width="5.5" stroke-linejoin="round" stroke-linecap="round"/>
+            <path d="M76 12H86C95 12 99 18 99 27V40L110 53L99 66V79C99 88 95 94 86 94H76V77H83V64L92 53L83 42V29H76V12Z" fill="#D3F8D6" stroke="#202124" stroke-width="5.5" stroke-linejoin="round" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <div class="card-drawer"><div class="card-drawer-inner"><div class="drawer-content">
+          <div class="tags-list">
+            <span class="focus-tag"><span class="tag-dot"></span>LLMs &amp; Agents</span>
+            <span class="focus-tag"><span class="tag-dot"></span>Computer Vision</span>
+            <span class="focus-tag"><span class="tag-dot"></span>ROS 2 &amp; Drones</span>
+            <span class="focus-tag"><span class="tag-dot"></span>Edge ML</span>
+          </div>
+        </div></div></div>
+      </article>
+
+      <article class="domain-card card-web" tabindex="0" role="button" data-domain="web-dev-devops">
+        <div class="card-top">
+          <span class="card-index">02</span>
+          <span class="card-affordance"><span class="pin-dot"></span><span>${teamCount('web-dev-devops')} builders</span><span class="card-plus">+</span></span>
+        </div>
+        <div class="card-body">
+          <h3 class="card-title">Web &amp; DevOps</h3>
+          <p class="card-sub">Full-stack apps to live cloud</p>
+        </div>
+        <div class="card-sticker" style="--s-rot:-4deg;--s-rot-hover:5deg;" aria-hidden="true">
+          <svg class="web-sticker-arrow" width="152" height="108" viewBox="0 0 112 80" fill="none">
+            <path d="M12 28H60V10L100 40L60 70V52H12V28Z" fill="#FFFFFF" stroke="#FFFFFF" stroke-width="14" stroke-linejoin="round"/>
+            <path d="M12 28H60V10L100 40L60 70V52H12V28Z" fill="#EA4335" stroke="#202124" stroke-width="5.5" stroke-linejoin="round"/>
+          </svg>
+          <svg class="web-sticker-asterisk" width="132" height="132" viewBox="0 0 100 100" fill="none">
+            <g class="asterisk-spin">
+              <path d="M50 10V90M10 50H90M21.7 21.7L78.3 78.3M78.3 21.7L21.7 78.3" stroke="#FFFFFF" stroke-width="22" stroke-linecap="round"/>
+              <path d="M50 10V90M10 50H90M21.7 21.7L78.3 78.3M78.3 21.7L21.7 78.3" stroke="#1A73E8" stroke-width="14" stroke-linecap="round"/>
+              <circle cx="50" cy="50" r="10" fill="#FBBC04" stroke="#202124" stroke-width="4.5"/>
+            </g>
+          </svg>
+        </div>
+        <div class="card-drawer"><div class="card-drawer-inner"><div class="drawer-content">
+          <div class="tags-list">
+            <span class="focus-tag"><span class="tag-dot"></span>Full-Stack</span>
+            <span class="focus-tag"><span class="tag-dot"></span>Cloud &amp; Docker</span>
+            <span class="focus-tag"><span class="tag-dot"></span>CI/CD Pipelines</span>
+            <span class="focus-tag"><span class="tag-dot"></span>APIs &amp; WebPerf</span>
+          </div>
+        </div></div></div>
+      </article>
+
+      <article class="domain-card card-cyber" tabindex="0" role="button" data-domain="cybersecurity-blockchain">
+        <div class="card-top">
+          <span class="card-index">03</span>
+          <span class="card-affordance"><span class="pin-dot"></span><span>${teamCount('cybersecurity-blockchain')} builders</span><span class="card-plus">+</span></span>
+        </div>
+        <div class="card-body">
+          <h3 class="card-title">Cyber &amp; Blockchain</h3>
+          <p class="card-sub">Defense, CTFs &amp; decentralized code</p>
+        </div>
+        <div class="card-sticker" style="--s-rot:6deg;--s-rot-hover:-4deg;" aria-hidden="true">
+          <svg width="132" height="132" viewBox="0 0 88 88" fill="none">
+            <path d="M26 8H42V26H46V8H62V26H80V42H62V46H80V62H62V80H46V62H42V80H26V62H8V46H26V42H8V26H26V8ZM42 42V46H46V42H42Z" fill="#0066FF" stroke="#202124" stroke-width="5.2" stroke-linejoin="round"/>
+          </svg>
+        </div>
+        <div class="card-drawer"><div class="card-drawer-inner"><div class="drawer-content">
+          <div class="tags-list">
+            <span class="focus-tag"><span class="tag-dot"></span>CTFs &amp; AppSec</span>
+            <span class="focus-tag"><span class="tag-dot"></span>Smart Contracts</span>
+            <span class="focus-tag"><span class="tag-dot"></span>Web3 Infra</span>
+            <span class="focus-tag"><span class="tag-dot"></span>Threat Labs</span>
+          </div>
+        </div></div></div>
+      </article>
+
+      <article class="domain-card card-marketing" tabindex="0" role="button" data-domain="marketing-curation">
+        <div class="card-top">
+          <span class="card-index">04</span>
+          <span class="card-affordance"><span class="pin-dot"></span><span>${teamCount('marketing-curation')} builders</span><span class="card-plus">+</span></span>
+        </div>
+        <div class="card-body">
+          <h3 class="card-title">Marketing &amp; Curation</h3>
+          <p class="card-sub">Stories, launches &amp; community voice</p>
+        </div>
+        <div class="card-sticker" style="--s-rot:-5deg;--s-rot-hover:5deg;" aria-hidden="true">
+          <svg width="142" height="122" viewBox="0 0 110 96" fill="none">
+            <path d="M28 24C39 24 46 31 46 44C46 61 34 73 16 76L12 65C23 62 28 56 28 49C20 49 13 43 13 35C13 28 19 24 28 24Z" fill="#FFFFFF" stroke="#FFFFFF" stroke-width="14" stroke-linejoin="round"/>
+            <path d="M76 24C87 24 94 31 94 44C94 61 82 73 64 76L60 65C71 62 76 56 76 49C68 49 61 43 61 35C61 28 67 24 76 24Z" fill="#FFFFFF" stroke="#FFFFFF" stroke-width="14" stroke-linejoin="round"/>
+            <path d="M28 24C39 24 46 31 46 44C46 61 34 73 16 76L12 65C23 62 28 56 28 49C20 49 13 43 13 35C13 28 19 24 28 24Z" fill="#1A73E8" stroke="#202124" stroke-width="5.2" stroke-linejoin="round"/>
+            <path d="M76 24C87 24 94 31 94 44C94 61 82 73 64 76L60 65C71 62 76 56 76 49C68 49 61 43 61 35C61 28 67 24 76 24Z" fill="#1A73E8" stroke="#202124" stroke-width="5.2" stroke-linejoin="round"/>
+          </svg>
+        </div>
+        <div class="card-drawer"><div class="card-drawer-inner"><div class="drawer-content">
+          <div class="tags-list">
+            <span class="focus-tag"><span class="tag-dot"></span>Campaigns</span>
+            <span class="focus-tag"><span class="tag-dot"></span>Speaker Curation</span>
+            <span class="focus-tag"><span class="tag-dot"></span>Content &amp; Copy</span>
+            <span class="focus-tag"><span class="tag-dot"></span>Campus Reach</span>
+          </div>
+        </div></div></div>
+      </article>
+
+      <article class="domain-card card-social" tabindex="0" role="button" data-domain="social-ux-design">
+        <div class="card-top">
+          <span class="card-index">05</span>
+          <span class="card-affordance"><span class="pin-dot"></span><span>${teamCount('social-ux-design')} builders</span><span class="card-plus">+</span></span>
+        </div>
+        <div class="card-body">
+          <h3 class="card-title">Social &amp; UX</h3>
+          <p class="card-sub">Interfaces, motion &amp; visual craft</p>
+        </div>
+        <div class="card-sticker" style="--s-rot:5deg;--s-rot-hover:-4deg;" aria-hidden="true">
+          <svg width="144" height="128" viewBox="0 0 116 106" fill="none">
+            <path d="M48 12C76 18 89 33 89 50C89 67 76 82 48 88V69C63 65 69 59 69 50C69 41 63 35 48 31V12Z" fill="#FFFFFF" stroke="#FFFFFF" stroke-width="12" stroke-linejoin="round"/>
+            <path d="M48 12C76 18 89 33 89 50C89 67 76 82 48 88V69C63 65 69 59 69 50C69 41 63 35 48 31V12Z" fill="#FF64A2" stroke="#202124" stroke-width="5" stroke-linejoin="round"/>
+            <circle cx="20" cy="88" r="10.5" fill="#7ADFFF" stroke="#202124" stroke-width="4.5"/>
+            <circle cx="48" cy="92" r="10.5" fill="#7ADFFF" stroke="#202124" stroke-width="4.5"/>
+            <circle cx="76" cy="88" r="10.5" fill="#7ADFFF" stroke="#202124" stroke-width="4.5"/>
+          </svg>
+        </div>
+        <div class="card-drawer"><div class="card-drawer-inner"><div class="drawer-content">
+          <div class="tags-list">
+            <span class="focus-tag"><span class="tag-dot"></span>Figma &amp; UI</span>
+            <span class="focus-tag"><span class="tag-dot"></span>Design Systems</span>
+            <span class="focus-tag"><span class="tag-dot"></span>Reels &amp; Motion</span>
+            <span class="focus-tag"><span class="tag-dot"></span>Prototyping</span>
+          </div>
+        </div></div></div>
+      </article>
+    </div>`;
 }
 
 function renderApp() {
   const app = document.querySelector('#app');
-  const aboutCards = data.ABOUT_PILLARS.map((item) => `
-    <article class="principle-card reveal principle-card--${escapeHTML(item.accent)}">
-      <span class="principle-icon">${icon(item.iconKey)}</span>
-      <span class="principle-number">${String(data.ABOUT_PILLARS.indexOf(item) + 1).padStart(2, '0')}</span>
-      <h3>${escapeHTML(item.title)}</h3>
-      <p>${escapeHTML(item.description)}</p>
-    </article>`).join('');
-  const teamPanels = data.TEAMS.map(teamPanel).join('');
-  const corePeople = data.CORE_TEAM.map((person) => teamProfileCard({ ...person, role: person.role }, ['Core chapter team'])).join('');
-  const advisorCards = data.ADVISORS.map((person) => `
-    <article class="advisor-card reveal">
-      <div class="advisor-photo">
-        ${person.photoUrl ? `<img src="${imagePath(person.photoUrl)}" alt="${escapeHTML(person.name)}" loading="lazy" />` : `<div class="advisor-placeholder">${icon('users')}<span>Awaiting confirmation</span></div>`}
-        <span class="advisor-role">${escapeHTML(person.role)}</span>
-      </div>
-      <div class="advisor-copy"><h3>${escapeHTML(person.name)}</h3>${person.bio ? `<p>${escapeHTML(person.bio)}</p>` : ''}<div class="person-socials">${socialLinks(person.socials, person.name)}</div></div>
-    </article>`).join('');
-  const events = data.EVENTS.map(eventCard).join('');
-  const partners = data.PARTNERS.map((partner) => `
-    <a class="partner-logo reveal" href="${escapeHTML(partner.url)}" target="_blank" rel="noopener noreferrer" aria-label="${escapeHTML(partner.name)} — ${escapeHTML(partner.category)}">
-      <img src="${imagePath(partner.logoUrl)}" alt="${escapeHTML(partner.name)}" loading="lazy" />
-      <span>${escapeHTML(partner.category)}</span>
-    </a>`).join('');
-  const faqs = data.FAQ_ITEMS.map((faq, index) => `
-    <article class="faq-item reveal">
-      <button class="faq-question" type="button" aria-expanded="false"><span>${String(index + 1).padStart(2, '0')}</span><strong>${escapeHTML(faq.question)}</strong><i>${icon('plus')}</i></button>
-      <div class="faq-answer"><p>${escapeHTML(faq.answer)}</p></div>
-    </article>`).join('');
+  const facultyAdvisor = data.ADVISORS.find((a) => a.id === 'faculty-advisor');
+  const studentCounselor = data.ADVISORS.find((a) => a.id === 'shreya-upadhyay');
+  const leaderWall = data.CORE_TEAM.map((person) =>
+    person.id === 'fawaz-hussain' ? { ...person, name: 'Fawaz Hussain' } : person
+  );
+  const leaderAccents = ['blue', 'green', 'red'];
+
+  const momentumColors = ['#4285F4', '#34A853', '#EA4335', '#FBBC04', '#FF64A2'];
+  const momentumText = ['#FFFFFF', '#FFFFFF', '#FFFFFF', '#202124', '#202124'];
 
   app.innerHTML = `
     <header class="site-header">
-      <a class="brand brand--wordmark" href="#home" aria-label="Google Developer Group, Cambridge Institute of Technology home">
-        <img src="/gdg-cit-wordmark.png" alt="Google Developer Group — Cambridge Institute of Technology" />
-      </a>
-      <button class="menu-toggle" type="button" aria-label="Open navigation" aria-expanded="false">${icon('menu')}</button>
-      <nav class="main-nav" aria-label="Main navigation">
-        <a href="#about">About</a><a href="#teams">Teams</a><a href="#people">People</a><a href="#leadership">Leadership</a><a href="#events">Highlights</a><a href="#contact">Contact</a>
-        <a class="nav-community" href="${COMMUNITY_URL}" target="_blank" rel="noopener noreferrer">Meet the community ${icon('arrowUpRight')}</a>
-      </nav>
+      <div class="header-inner">
+        <a class="brand-link" href="#home" aria-label="GDG on Campus CIT home">
+          <img class="brand-logo-light" src="/gdg-cit-wordmark.png" alt="Google Developer Group — Cambridge Institute of Technology" />
+          <img class="brand-logo-dark" src="/gdg-cit-wordmark-white.png" alt="Google Developer Group — Cambridge Institute of Technology" />
+        </a>
+        <nav class="main-nav" aria-label="Main navigation">
+          <a class="nav-link" href="#about">About</a>
+          <a class="nav-link" href="#teams">Domains</a>
+          <a class="nav-link" href="#leadership">Core Badges</a>
+          <a class="nav-link" href="#people">People</a>
+          <a class="nav-link" href="#events">Highlights</a>
+          <a class="nav-link" href="#contact">Contact</a>
+        </nav>
+        <div class="header-actions">
+          <button id="themeToggleBtn" class="theme-toggle" type="button" aria-label="Toggle dark or light theme">
+            <span id="themeIcon">${icon(document.body.classList.contains('theme-dark') ? 'sun' : 'moon')}</span>
+            <span id="themeLabel">${document.body.classList.contains('theme-dark') ? 'Light' : 'Dark'}</span>
+          </button>
+          <a class="neo-btn neo-btn--sm" href="${COMMUNITY_URL}" target="_blank" rel="noopener noreferrer">Join ${icon('arrowUpRight')}</a>
+          <button class="menu-toggle" type="button" aria-label="Open navigation" aria-expanded="false">${icon('menu')}</button>
+        </div>
+      </div>
     </header>
 
     <main>
-      <section class="hero phase-dark" id="home">
-        <div class="hero-backdrop-grid" aria-hidden="true"></div>
-        <div class="hero-orbit hero-orbit--one" aria-hidden="true"></div><div class="hero-orbit hero-orbit--two" aria-hidden="true"></div>
-        <div class="hero-content shell">
+      <section class="hero-band" id="home">
+        <div class="shell hero-grid">
           <div class="hero-copy">
-            <div class="eyebrow eyebrow--light"><span class="brand-dots"><i></i><i></i><i></i><i></i></span> GDG ON CAMPUS <b>·</b> CIT BENGALURU</div>
-            <h1>Curiosity builds<br /><em>what comes next.</em></h1>
-            <p class="hero-lede">A campus community for people who love technology, enjoy figuring things out, and want to build something meaningful together.</p>
-            <div class="hero-actions"><a class="button button--light" href="#teams">Explore the teams ${icon('arrow')}</a><a class="text-link text-link--light" href="#about">Get to know us <span>↘</span></a></div>
+            <span class="eyebrow-pill"><span class="brand-dots"><i></i><i></i><i></i><i></i></span> GDG ON CAMPUS · CIT BENGALURU</span>
+            <h1 class="hero-title">
+              Curiosity builds<br/>
+              <span class="hero-highlight">what comes next.</span>
+            </h1>
+            <p class="hero-lede">A student-run developer community at Cambridge Institute of Technology turning late-night ideas, code labs, and design sprints into shipped craft.</p>
+            <div class="hero-cta-row">
+              <a class="neo-btn" href="#teams">Explore 5 domains ${icon('arrow')}</a>
+              <a class="neo-btn neo-btn--white" href="#leadership">Core ID Badges</a>
+            </div>
+            <div class="hero-stats">
+              <span class="stat-chip" style="--chip-accent:#34A853;"><strong>05</strong> TEAMS</span>
+              <span class="stat-chip" style="--chip-accent:#4285F4;"><strong>${uniqueRoster.length}+</strong> BUILDERS</span>
+              <span class="stat-chip" style="--chip-accent:#EA4335;"><strong>0${data.EVENTS.length}</strong> HIGHLIGHTS</span>
+            </div>
             <div class="hero-location">${icon('map')} Cambridge Institute of Technology · Bengaluru, India</div>
           </div>
-          <div class="hero-art" aria-label="Illustrated cube artwork representing creativity and collaboration">
-            <div class="hero-cube-glow" aria-hidden="true"></div>
-            <div class="hero-cube-orbit hero-cube-orbit--one" aria-hidden="true"></div>
-            <div class="hero-cube-orbit hero-cube-orbit--two" aria-hidden="true"></div>
-            <div class="hero-cube-frame">
-              <img class="hero-cube" src="/devfest-community-cube.webp" alt="Colourful illustrated cube with scenes of learning, technology, science, design and collaboration" fetchpriority="high" />
+
+          <div class="hero-stage" id="heroStage">
+            <div class="hero-cube-card" id="heroCubeCard">
+              <div class="hero-cube-top">
+                <span class="hero-cube-dots">
+                  <span style="background:#EA4335;"></span>
+                  <span style="background:#FBBC04;"></span>
+                  <span style="background:#34A853;"></span>
+                </span>
+                <span>chapter://gdgcit.in</span>
+              </div>
+              <img class="hero-cube-img" src="/devfest-community-cube.webp" alt="Illustrated GDGoC community cube" fetchpriority="high" />
+              <div class="hero-cube-caption">
+                <span>IDEAS IN EVERY DIRECTION</span>
+                <span>2026–27</span>
+              </div>
             </div>
-            <div class="hero-cube-note"><span>IDEAS</span><strong>IN EVERY DIRECTION</strong></div>
-            <div class="hero-art-caption"><span>05</span> teams <i></i> one community</div>
-          </div>
-        </div>
-        <a class="hero-scroll" href="#about"><span>SCROLL TO EXPLORE</span>${icon('down')}</a>
-      </section>
 
-      <div class="community-marquee" aria-hidden="true">
-        <div class="gdg-marquee-viewport">
-          <div class="gdg-marquee-track" style="--gdg-marquee-duration:45s;">
-            ${gdgMarqueePillGroup()}
-            ${gdgMarqueePillGroup(true)}
-          </div>
-        </div>
-        <div class="gdg-marquee-viewport">
-          <div class="gdg-marquee-track gdg-marquee-track--reverse" style="--gdg-marquee-duration:30s;">
-            ${gdgMarqueeOutlineGroup()}
-            ${gdgMarqueeOutlineGroup(true)}
-          </div>
-        </div>
-      </div>
-
-      <section class="intro-phase" id="about">
-        <div class="shell intro-layout">
-          <div class="intro-heading reveal"><p class="eyebrow"><span class="eyebrow-dot"></span> A LITTLE ABOUT US</p><h2>A place to learn.<br /><span>A community to grow.</span></h2></div>
-          <div class="intro-copy reveal"><p>GDG on Campus at Cambridge Institute of Technology brings students together to explore developer technologies, exchange knowledge and turn ideas into practical work.</p><a class="underlined-link" href="${COMMUNITY_URL}" target="_blank" rel="noopener noreferrer">Find us on the official GDG community page ${icon('arrowUpRight')}</a></div>
-          <div class="principles-grid">${aboutCards}</div>
-        </div>
-      </section>
-
-      <section class="team-scroll-section" id="teams" aria-label="Explore the five GDG CIT teams">
-        <div class="team-stage">
-          <div class="team-stage-head shell"><div><p class="eyebrow eyebrow--light"><span class="eyebrow-dot"></span> FIND YOUR CORNER</p><h2>Five teams.<br /><span>One curious community.</span></h2></div><div class="team-stage-progress"><span class="team-current">01</span><div class="team-progress-line"><i></i></div><span>05</span></div></div>
-          <div class="team-viewport"><div class="team-track">${teamPanels}</div></div>
-          <div class="team-stage-foot shell"><span>SCROLL TO MOVE THROUGH THE TEAMS</span><div class="team-dots">${data.TEAMS.map((team, index) => `<button type="button" aria-label="Go to ${escapeHTML(team.name)}" data-team-dot="${index}" class="${index === 0 ? 'is-active' : ''}"></button>`).join('')}</div><span class="team-stage-foot-right">01 — 05</span></div>
-        </div>
-      </section>
-
-      <section class="tower-phase">
-        <div class="shell tower-layout">
-          <div class="tower-copy reveal"><p class="eyebrow"><span class="eyebrow-dot"></span> MORE THAN A CLUB</p><h2>Different strengths.<br /><span>Shared momentum.</span></h2><p>Technology moves when people with different skills come together. Our chapter creates room for makers, problem-solvers, designers, communicators and curious beginners to do their best work.</p><a href="#people" class="button button--dark">Meet the people ${icon('arrow')}</a></div>
-          <div class="tower-diagram reveal" aria-label="Five teams combine to form one community">
-            <div class="tower-diagram-top"><span>ONE COMMUNITY</span><b>↑</b></div>
-            ${data.TEAMS.map((team, index) => `<div class="tower-row tower-row--${escapeHTML(team.accent)}"><span>0${index + 1}</span><strong>${escapeHTML(team.name)}</strong><i></i></div>`).join('')}
-            <div class="tower-diagram-base"><img src="/gdg-cit-logo.png" alt="GDG logo" /><span>BUILT TOGETHER / CIT</span></div>
+            <div class="hero-sticker hs-braces" data-drag title="Drag me!">
+              <svg width="86" height="78" viewBox="0 0 116 106" fill="none"><path d="M40 12H30C21 12 17 18 17 27V40L6 53L17 66V79C17 88 21 94 30 94H40V77H33V64L24 53L33 42V29H40V12Z" fill="#D3F8D6" stroke="#202124" stroke-width="5.5" stroke-linejoin="round"/><path d="M76 12H86C95 12 99 18 99 27V40L110 53L99 66V79C99 88 95 94 86 94H76V77H83V64L92 53L83 42V29H76V12Z" fill="#D3F8D6" stroke="#202124" stroke-width="5.5" stroke-linejoin="round"/></svg>
+            </div>
+            <div class="hero-sticker hs-arrow" data-drag title="Drag me!">
+              <svg width="86" height="62" viewBox="0 0 112 80" fill="none"><path d="M12 28H60V10L100 40L60 70V52H12V28Z" fill="#FFFFFF" stroke="#FFFFFF" stroke-width="14" stroke-linejoin="round"/><path d="M12 28H60V10L100 40L60 70V52H12V28Z" fill="#EA4335" stroke="#202124" stroke-width="5.5" stroke-linejoin="round"/></svg>
+            </div>
+            <div class="hero-sticker hs-hash" data-drag title="Drag me!">
+              <svg width="68" height="68" viewBox="0 0 88 88" fill="none"><path d="M26 8H42V26H46V8H62V26H80V42H62V46H80V62H62V80H46V62H42V80H26V62H8V46H26V42H8V26H26V8ZM42 42V46H46V42H42Z" fill="#0066FF" stroke="#202124" stroke-width="5.2" stroke-linejoin="round"/></svg>
+            </div>
+            <div class="hero-sticker hs-quotes" data-drag title="Drag me!">
+              <svg width="76" height="64" viewBox="0 0 110 96" fill="none"><path d="M28 24C39 24 46 31 46 44C46 61 34 73 16 76L12 65C23 62 28 56 28 49C20 49 13 43 13 35C13 28 19 24 28 24Z" fill="#FBBC04" stroke="#202124" stroke-width="5.2" stroke-linejoin="round"/><path d="M76 24C87 24 94 31 94 44C94 61 82 73 64 76L60 65C71 62 76 56 76 49C68 49 61 43 61 35C61 28 67 24 76 24Z" fill="#FBBC04" stroke="#202124" stroke-width="5.2" stroke-linejoin="round"/></svg>
+            </div>
+            <div class="hero-sticker hs-spark" data-drag title="Drag me!">
+              <svg class="anim-spin" width="48" height="48" viewBox="0 0 100 100" fill="none"><path d="M50 10V90M10 50H90M21.7 21.7L78.3 78.3M78.3 21.7L21.7 78.3" stroke="#FF64A2" stroke-width="14" stroke-linecap="round"/><circle cx="50" cy="50" r="10" fill="#FBBC04" stroke="#202124" stroke-width="4.5"/></svg>
+            </div>
+            <div class="hero-sticker hs-dots" data-drag title="Drag me!">
+              <svg width="70" height="24" viewBox="0 0 58 20" fill="none"><circle cx="10" cy="10" r="7" fill="#7ADFFF" stroke="#202124" stroke-width="2.5"/><circle cx="29" cy="10" r="7" fill="#7ADFFF" stroke="#202124" stroke-width="2.5"/><circle cx="48" cy="10" r="7" fill="#7ADFFF" stroke="#202124" stroke-width="2.5"/></svg>
+            </div>
+            <span class="drag-hint">✦ Drag stickers</span>
           </div>
         </div>
       </section>
 
-      <section class="people-phase" id="people">
+      ${renderBanner4()}
+
+      <section class="halftone-band" id="about">
         <div class="shell">
-          <div class="section-heading section-heading--dark reveal"><div><p class="eyebrow eyebrow--light"><span class="eyebrow-dot"></span> THE PEOPLE BEHIND THE WORK</p><h2>Meet the <em>community.</em></h2></div><p>Leads, co-leads, SPOCs and team members who bring each domain to life. Explore the roster and open the social links on each profile.</p></div>
+          <div class="sec-head reveal">
+            <div class="sec-head-left">
+              <span class="eyebrow-pill">01 // A LITTLE ABOUT US</span>
+              <h2 class="sec-title">A place to learn.<br/>A community to grow.</h2>
+            </div>
+            <p class="sec-sub">GDG on Campus at Cambridge Institute of Technology brings students together to explore developer tools, exchange knowledge, and ship real-world work.</p>
+          </div>
+          <div class="pillars-grid">
+            ${data.ABOUT_PILLARS.map((item, i) => `
+              <article class="pillar-card pillar-card--${escapeHTML(item.accent)} reveal">
+                <div class="pillar-top">
+                  <span class="pillar-icon">${icon(item.iconKey)}</span>
+                  <span class="pillar-num">0${i + 1}</span>
+                </div>
+                <h3>${escapeHTML(item.title)}</h3>
+                <p>${escapeHTML(item.description)}</p>
+              </article>`).join('')}
+          </div>
+        </div>
+      </section>
+
+      <section class="halftone-band" id="teams">
+        <div class="shell">
+          <div class="sec-head reveal">
+            <div class="sec-head-left">
+              <span class="eyebrow-pill">05 DOMAINS // PICK YOUR TRACK</span>
+              <h2 class="sec-title">Where we build.</h2>
+            </div>
+            <div class="controls-bar">
+              <div class="pill-group" role="group" aria-label="Bento layout">
+                <button data-layout="classic" class="pill-btn layout-btn active" type="button">7·5 / 4·4·4</button>
+                <button data-layout="tall" class="pill-btn layout-btn" type="button">Tall Left</button>
+              </div>
+              <div class="pill-group" role="group" aria-label="Web sticker">
+                <button data-websticker="arrow" class="pill-btn web-btn active" type="button">Red →</button>
+                <button data-websticker="asterisk" class="pill-btn web-btn" type="button">Spinning ✱</button>
+              </div>
+              <div class="pill-group" role="group" aria-label="Drawer mode">
+                <button data-tags="hover" class="pill-btn tags-btn active" type="button">Hover / Tap</button>
+                <button data-tags="expand" class="pill-btn tags-btn" type="button">Expand All</button>
+              </div>
+            </div>
+          </div>
+
+          ${renderBentoGrid()}
+
+          <div class="momentum-wrap reveal">
+            <div>
+              <span class="eyebrow-pill">MORE THAN A CLUB</span>
+              <h3 class="sec-title" style="margin:12px 0 10px;font-size:clamp(1.6rem,2.5vw,2.2rem);">Different strengths.<br/>Shared momentum.</h3>
+              <p class="sec-sub">Five specialized tracks operate as one chapter—builders, designers, security hackers, and storytellers shipping side-by-side.</p>
+              <a class="neo-btn neo-btn--dark" href="#people" style="margin-top:16px;">Meet everyone ${icon('arrow')}</a>
+            </div>
+            <div class="momentum-stack">
+              ${data.TEAMS.map((t, i) => `
+                <a class="momentum-row" href="#team/${escapeHTML(t.id)}" style="background:${momentumColors[i]};color:${momentumText[i]};">
+                  <strong>0${i + 1} · ${escapeHTML(t.name)}</strong>
+                  <span>${teamCount(t.id)} members →</span>
+                </a>`).join('')}
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="halftone-band" id="leadership">
+        <div class="shell">
+          <div class="sec-head reveal">
+            <div class="sec-head-left">
+              <span class="eyebrow-pill">ORGANIZER PASSES // 2026–27</span>
+              <h2 class="sec-title">Meet the organizers.</h2>
+              <p class="sec-sub">Move your cursor across any badge for 3D tilt &amp; holo glare. Click any pass to flip it over for socials.</p>
+            </div>
+            <div class="pill-group" role="group" aria-label="Badge wall layout">
+              <button data-badgelayout="staggered" class="pill-btn badge-layout-btn active" type="button">Staggered Row</button>
+              <button data-badgelayout="pinboard" class="pill-btn badge-layout-btn" type="button">2×2 Pinboard</button>
+            </div>
+          </div>
+
+          <div id="badgesGrid" class="badges-grid layout-staggered">
+            ${leaderWall.map((person, idx) => renderLeaderBadge(person, `0${idx + 1}`, leaderAccents[idx] || 'blue')).join('')}
+          </div>
+
+        </div>
+      </section>
+
+      <section class="halftone-band" id="people">
+        <div class="shell">
+          <div class="sec-head reveal">
+            <div class="sec-head-left">
+              <span class="eyebrow-pill">DIRECTORY // ALL ${uniqueRoster.length} PROFILES</span>
+              <h2 class="sec-title">Meet the builders.</h2>
+            </div>
+            <p class="sec-sub">Every lead, co-lead, SPOC, and member powering our five campus teams. Filter by domain or search by name.</p>
+          </div>
+
           <div class="directory-toolbar">
-            <div class="filter-tabs" role="group" aria-label="Filter people by team"><button class="filter-tab is-active" type="button" data-filter="all">Everyone <span>${uniqueRoster.length}</span></button>${data.TEAMS.map((team) => `<button class="filter-tab" type="button" data-filter="${escapeHTML(team.id)}">${escapeHTML(team.name)}</button>`).join('')}</div>
-            <label class="people-search"><span class="search-icon">⌕</span><input type="search" id="people-search" placeholder="Find someone…" aria-label="Search people" /></label>
+            <div class="filter-tabs" role="group" aria-label="Filter people by team">
+              <button class="filter-tab is-active" type="button" data-filter="all">Everyone (${uniqueRoster.length})</button>
+              ${data.TEAMS.map((t) => `<button class="filter-tab" type="button" data-filter="${escapeHTML(t.id)}">${escapeHTML(t.name)}</button>`).join('')}
+            </div>
+            <label class="people-search">
+              <span aria-hidden="true">⌕</span>
+              <input type="search" id="people-search" placeholder="Find someone…" aria-label="Search people" />
+            </label>
           </div>
-          <div class="directory-result-line"><span id="directory-count">${uniqueRoster.length} people</span><span>PROFILE LINKS OPEN IN A NEW TAB</span></div>
-          <div class="people-grid" id="people-grid">${uniqueRoster.map((person) => teamProfileCard(person, person.teamNames)).join('')}</div>
-          <p class="empty-state" id="people-empty" hidden>No matching people. Try another name or team.</p>
+
+          <div class="directory-result-line">
+            <span id="directory-count">${uniqueRoster.length} people</span>
+            <span>LINKS OPEN IN A NEW TAB</span>
+          </div>
+          <div class="people-grid" id="people-grid">
+            ${uniqueRoster.map((p) => renderMiniPass(p, p.teamNames)).join('')}
+          </div>
+          <p class="empty-state" id="people-empty" hidden>No matching builders found. Try another name or team filter.</p>
         </div>
       </section>
 
-      <section class="leadership-phase" id="leadership">
+
+      <section class="halftone-band" id="faculty-advisors">
         <div class="shell">
-          <div class="section-heading section-heading--light reveal"><div><p class="eyebrow eyebrow--light"><span class="eyebrow-dot"></span> THE CORE CHAPTER TEAM</p><h2>People who keep<br /><em>the community moving.</em></h2></div><p>Meet the student leadership team and the people supporting the chapter.</p></div>
-          <div class="core-team-grid">${corePeople}</div>
-          <div class="advisor-heading reveal"><div><p class="eyebrow eyebrow--light"><span class="eyebrow-dot"></span> GUIDANCE & SUPPORT</p><h3>Advisors</h3></div><p>Guidance that helps students turn initiative into meaningful experiences.</p></div>
-          <div class="advisor-grid">${advisorCards}</div>
+          <div class="sec-head reveal">
+            <div class="sec-head-left">
+              <span class="eyebrow-pill">CHAPTER GUIDANCE // 2026–27</span>
+              <h2 class="sec-title">Faculty advisor.</h2>
+            </div>
+          </div>
+          ${facultyAdvisor ? (
+            '<article class="faculty-vip reveal">' +
+              '<div class="faculty-photo-well"><img src="' + escapeHTML(facultyAdvisor.photoUrl) + '" alt="' + escapeHTML(facultyAdvisor.name) + '" loading="lazy" /></div>' +
+              '<div class="faculty-copy">' +
+                '<span class="eyebrow-pill" style="align-self:flex-start;">FACULTY ADVISOR</span>' +
+                '<h3>' + escapeHTML(facultyAdvisor.name) + '</h3>' +
+                '<p>' + escapeHTML(facultyAdvisor.bio || '') + '</p>' +
+                '<div class="social-row" style="border-top:0;padding-top:4px;">' + socialButtons(facultyAdvisor.socials, facultyAdvisor.name) + '</div>' +
+              '</div>' +
+            '</article>'
+          ) : ''}
         </div>
       </section>
 
-      <section class="events-phase" id="events">
+      <section class="halftone-band" id="student-counselor">
         <div class="shell">
-          <div class="section-heading section-heading--dark reveal"><div><p class="eyebrow"><span class="eyebrow-dot"></span> MOMENTS THAT MOVE US</p><h2>Learn it. Build it.<br /><em>Share it.</em></h2></div><p>Workshops, study jams and hackathons that bring new ideas out of the notebook and into the real world.</p></div>
-          <div class="events-grid">${events}</div>
+          <div class="sec-head reveal">
+            <div class="sec-head-left">
+              <span class="eyebrow-pill">STUDENT SUPPORT // 2026–27</span>
+              <h2 class="sec-title">Student counselor.</h2>
+            </div>
+          </div>
+          ${studentCounselor ? (
+            '<article class="faculty-vip reveal">' +
+              '<div class="faculty-photo-well"><img src="' + escapeHTML(studentCounselor.photoUrl) + '" alt="' + escapeHTML(studentCounselor.name) + '" loading="lazy" /></div>' +
+              '<div class="faculty-copy">' +
+                '<span class="eyebrow-pill" style="align-self:flex-start;">STUDENT COUNSELOR</span>' +
+                '<h3>' + escapeHTML(studentCounselor.name) + '</h3>' +
+                (studentCounselor.bio ? '<p>' + escapeHTML(studentCounselor.bio) + '</p>' : '') +
+                '<div class="social-row" style="border-top:0;padding-top:4px;">' + socialButtons(studentCounselor.socials, studentCounselor.name) + '</div>' +
+              '</div>' +
+            '</article>'
+          ) : ''}
         </div>
       </section>
 
-      <section class="partners-phase" id="partners">
+      <section class="halftone-band" id="events">
         <div class="shell">
-          <div class="partners-heading reveal"><div><p class="eyebrow"><span class="eyebrow-dot"></span> BUILT WITH GOOD COMPANY</p><h2>Partners & collaborators</h2></div><p>Communities and organizations that support the work, learning and opportunities around our chapter.</p></div>
-          <div class="partners-grid">${partners}</div>
+          <div class="sec-head reveal">
+            <div class="sec-head-left">
+              <span class="eyebrow-pill">HIGHLIGHTS // EVENT ARCHIVE</span>
+              <h2 class="sec-title">Learn it. Build it. Share it.</h2>
+            </div>
+            <p class="sec-sub">Hackathons, cloud study jams, and hands-on hardware workshops. Click any ticket to inspect the gallery and run-of-show.</p>
+          </div>
+          <div class="events-grid">
+            ${data.EVENTS.map((ev, i) => `
+              <article class="event-card id-accent--${escapeHTML(ev.accent || 'blue')} reveal" data-event-open="${escapeHTML(ev.id)}" role="button" tabindex="0">
+                <div class="event-visual">
+                  ${renderEventVisual(ev)}
+                  <span class="event-index">0${i + 1}</span>
+                </div>
+                <div class="event-copy">
+                  <div class="event-meta">
+                    <span class="event-cat-pill">${escapeHTML(ev.category)}</span>
+                    <time>${escapeHTML(ev.date)}</time>
+                  </div>
+                  <h3>${escapeHTML(ev.title)}</h3>
+                  <p>${escapeHTML(ev.summary)}</p>
+                  <div class="event-venue">${icon('map')} ${escapeHTML(ev.venue)}</div>
+                  <span class="event-action">Open ticket &amp; gallery ${icon('arrowUpRight')}</span>
+                </div>
+              </article>`).join('')}
+          </div>
         </div>
       </section>
 
-      <section class="faq-phase" id="faq">
+      <section class="halftone-band" id="partners">
+        <div class="shell">
+          <div class="sec-head reveal">
+            <div class="sec-head-left">
+              <span class="eyebrow-pill">ECOSYSTEM // COLLABORATORS</span>
+              <h2 class="sec-title">Partners &amp; sponsors.</h2>
+            </div>
+          </div>
+          <div class="partners-marquee reveal" role="region" aria-label="Our partners and sponsors">
+            <div class="partners-track">
+              ${[0, 1].map((copy) => `
+                <div class="partners-group" ${copy === 1 ? 'aria-hidden="true"' : ''}>
+                  ${data.PARTNERS.map((p) => `
+                    <a class="partner-marquee-item" href="${escapeHTML(p.url)}" target="_blank" rel="noopener noreferrer" ${copy === 1 ? 'tabindex="-1"' : ''}>
+                      <img src="${escapeHTML(p.logoUrl)}" alt="" loading="lazy" />
+                      <span class="partner-marquee-copy">
+                        <strong>${escapeHTML(p.name)}</strong>
+                        <small>${escapeHTML(p.category)}</small>
+                      </span>
+                    </a>`).join('')}
+                </div>`).join('')}
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="halftone-band" id="faq">
         <div class="shell faq-layout">
-          <div class="faq-intro reveal"><p class="eyebrow"><span class="eyebrow-dot"></span> GOOD QUESTIONS</p><h2>Curious?<br /><em>Start here.</em></h2><p>A few things students often ask about GDG on Campus CIT.</p><a class="underlined-link" href="#contact">Ask us something else ${icon('arrowUpRight')}</a></div>
-          <div class="faq-list">${faqs}</div>
+          <div class="reveal">
+            <span class="eyebrow-pill">FAQ // QUICK ANSWERS</span>
+            <h2 class="sec-title" style="margin:14px 0 10px;">Curious?<br/>Start here.</h2>
+            <p class="sec-sub">Everything students usually ask before joining workshops, teams, or ZYNEX.</p>
+          </div>
+          <div class="faq-list">
+            ${data.FAQ_ITEMS.map((faq, i) => `
+              <article class="faq-item reveal">
+                <button class="faq-question" type="button" aria-expanded="false">
+                  <span class="faq-num">0${i + 1}</span>
+                  <strong>${escapeHTML(faq.question)}</strong>
+                  <span class="faq-plus">${icon('plus')}</span>
+                </button>
+                <div class="faq-answer"><div><p>${escapeHTML(faq.answer)}</p></div></div>
+              </article>`).join('')}
+          </div>
         </div>
       </section>
 
-      <section class="join-phase">
-        <div class="join-backdrop" aria-hidden="true"><span></span><span></span><span></span><span></span></div>
-        <div class="shell join-content reveal"><p class="eyebrow eyebrow--light"><span class="brand-dots"><i></i><i></i><i></i><i></i></span> YOUR NEXT IDEA STARTS HERE</p><h2>Find your people.<br /><em>Build your next thing.</em></h2><p>Meet the wider GDG on Campus community, discover events and find a place to start.</p><div class="join-actions"><a class="button button--light" href="${COMMUNITY_URL}" target="_blank" rel="noopener noreferrer">Meet the community ${icon('arrowUpRight')}</a><a class="button button--outline-light" href="${SITE_URLS.email}" target="_blank" rel="noopener noreferrer">Get in touch ${icon('mail')}</a></div></div>
+      <section class="join-band">
+        <div class="shell">
+          <div class="join-card reveal">
+            <div>
+              <span class="eyebrow-pill" style="background:#FFFFFF;color:#202124;">YOUR NEXT BUILD STARTS HERE</span>
+              <h2>Find your crew.<br/>Ship something real.</h2>
+              <p>Join GDG on Campus CIT for free labs, hackathons, and open-source sprints throughout the year.</p>
+            </div>
+            <div class="join-actions">
+              <a class="neo-btn neo-btn--yellow" href="${COMMUNITY_URL}" target="_blank" rel="noopener noreferrer">Official GDG Page ${icon('arrowUpRight')}</a>
+              <a class="neo-btn neo-btn--white" href="${SITE_URLS.email}" target="_blank" rel="noopener noreferrer">Email us ${icon('mail')}</a>
+            </div>
+          </div>
+        </div>
       </section>
 
-      <section class="contact-phase" id="contact">
+      <section class="halftone-band" id="contact">
         <div class="shell">
-          <div class="contact-heading reveal">
-            <p class="eyebrow"><span class="eyebrow-dot"></span> CONTACT THE CHAPTER</p>
-            <h2>Have something<br /><em>in mind?</em></h2>
-            <p>For partnerships, event collaborations, speakers, workshops or community questions, send the team a message.</p>
+          <div class="sec-head reveal">
+            <div class="sec-head-left">
+              <span class="eyebrow-pill">CONTACT // SAY HI</span>
+              <h2 class="sec-title">Have something in mind?</h2>
+            </div>
+            <p class="sec-sub">Partnerships, speakers, workshop collaborations, or chapter enquiries—send us a draft.</p>
           </div>
           <div class="contact-layout">
             <aside class="contact-aside reveal">
-              <div class="contact-aside-mark">${icon('mail')}</div>
-              <span class="contact-aside-kicker">GENERAL ENQUIRIES</span>
-              <a class="contact-email-link" href="${SITE_URLS.email}" target="_blank" rel="noopener noreferrer">gdsc@cambridge.edu.in ${icon('arrowUpRight')}</a>
-              <p>Prefer email? Open a pre-addressed Gmail draft and write to the GDG on Campus CIT team directly.</p>
-              <div class="contact-location">${icon('map')}<span>Cambridge Institute of Technology<br />Bengaluru, Karnataka, India</span></div>
-              <p class="contact-privacy-note">Your details are not stored on this website. The form prepares an email draft for you to review and send.</p>
+              <span class="contact-icon-box">${icon('mail')}</span>
+              <span class="eyebrow-pill" style="align-self:flex-start;">GENERAL ENQUIRIES</span>
+              <a class="contact-email" href="${SITE_URLS.email}" target="_blank" rel="noopener noreferrer">gdsc@cambridge.edu.in ↗</a>
+              <p style="margin:0;color:var(--muted);line-height:1.55;">Cambridge Institute of Technology, Bengaluru, Karnataka, India. Submitting the form opens a pre-filled Gmail draft directly.</p>
             </aside>
             <form class="contact-form reveal" id="contact-form">
-              <div class="contact-form-heading"><span>LET'S START A CONVERSATION</span><h3>Send us a message</h3><p>Fields marked with * are required.</p></div>
-              <div class="contact-form-row">
-                <label><span>Your name *</span><input name="name" type="text" autocomplete="name" placeholder="Enter your name" required /></label>
-                <label><span>Email address *</span><input name="email" type="email" autocomplete="email" placeholder="you@example.com" required /></label>
+              <div class="contact-row">
+                <label><span>Your name *</span><input name="name" type="text" required placeholder="Your full name" /></label>
+                <label><span>Email address *</span><input name="email" type="email" required placeholder="you@example.com" /></label>
               </div>
-              <label><span>Organization / company</span><input name="organization" type="text" autocomplete="organization" placeholder="Your organization (optional)" /></label>
-              <label><span>What would you like to discuss? *</span><select name="enquiryType" required><option value="Sponsorship & partnerships">Sponsorship & partnerships</option><option value="Event collaboration">Event collaboration</option><option value="Speaker or workshop proposal">Speaker or workshop proposal</option><option value="Community enquiry">Community enquiry</option><option value="Other">Other</option></select></label>
-              <label><span>Your message *</span><textarea name="message" rows="5" minlength="10" placeholder="Tell us a little about your idea or enquiry…" required></textarea></label>
-              <button class="button contact-submit" type="submit">Prepare email ${icon('arrowUpRight')}</button>
-              <p class="contact-form-note">Gmail opens with your details filled in. Review the message and press Send in Gmail.</p>
+              <label><span>Organization / company</span><input name="organization" type="text" placeholder="Optional" /></label>
+              <label><span>Topic *</span>
+                <select name="enquiryType" required>
+                  <option value="Sponsorship & partnerships">Sponsorship &amp; partnerships</option>
+                  <option value="Event collaboration">Event collaboration</option>
+                  <option value="Speaker or workshop proposal">Speaker or workshop proposal</option>
+                  <option value="Community enquiry">Community enquiry</option>
+                  <option value="Other">Other</option>
+                </select>
+              </label>
+              <label><span>Message *</span><textarea name="message" rows="4" minlength="10" required placeholder="Tell us about your idea or collaboration…"></textarea></label>
+              <button class="neo-btn" type="submit" style="align-self:flex-start;">Prepare Gmail draft ${icon('arrowUpRight')}</button>
+              <p class="contact-form-note">Nothing is stored on this site. Gmail opens with your draft ready to send.</p>
             </form>
           </div>
         </div>
@@ -417,370 +788,435 @@ function renderApp() {
     </main>
 
     <footer class="site-footer">
-      <div class="shell footer-main"><div class="footer-brand"><img src="/gdg-cit-wordmark-white.png" alt="Google Developer Group — Cambridge Institute of Technology" /></div><p>A student-run developer community building curiosity into real-world craft.</p><div class="footer-links"><a href="${SITE_URLS.instagram}" target="_blank" rel="noopener noreferrer" aria-label="Instagram">${icon('instagram')}</a><a href="${SITE_URLS.linkedin}" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn">${icon('linkedin')}</a><a href="${SITE_URLS.github}" target="_blank" rel="noopener noreferrer" aria-label="GitHub">${icon('github')}</a><a href="${SITE_URLS.whatsapp}" target="_blank" rel="noopener noreferrer" aria-label="WhatsApp">${icon('users')}</a><a href="${SITE_URLS.email}" target="_blank" rel="noopener noreferrer" aria-label="Email">${icon('mail')}</a></div></div>
-      <div class="shell footer-bottom"><span>© ${new Date().getFullYear()} GDG on Campus · Cambridge Institute of Technology</span><div><a href="#contact">Contact us</a><a href="#home">Back to top ↑</a><a href="${COMMUNITY_URL}" target="_blank" rel="noopener noreferrer">Official GDG community ${icon('arrowUpRight')}</a></div></div>
+      <div class="shell">
+        <div class="footer-top">
+          <div class="footer-brand">
+            <img src="/gdg-cit-wordmark-white.png" alt="Google Developer Group — Cambridge Institute of Technology" />
+            <p>A student-run developer community building curiosity into real-world craft.</p>
+          </div>
+          <div class="footer-socials">
+            <a href="${SITE_URLS.instagram}" target="_blank" rel="noopener noreferrer" aria-label="Instagram">${icon('instagram')}</a>
+            <a href="${SITE_URLS.linkedin}" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn">${icon('linkedin')}</a>
+            <a href="${SITE_URLS.github}" target="_blank" rel="noopener noreferrer" aria-label="GitHub">${icon('github')}</a>
+            <a href="${SITE_URLS.whatsapp}" target="_blank" rel="noopener noreferrer" aria-label="WhatsApp">${icon('users')}</a>
+            <a href="${SITE_URLS.email}" target="_blank" rel="noopener noreferrer" aria-label="Email">${icon('mail')}</a>
+          </div>
+        </div>
+        <div class="footer-mega" aria-hidden="true">GDGoC CIT</div>
+        <div class="footer-bottom">
+          <span>© ${new Date().getFullYear()} GDG on Campus · Cambridge Institute of Technology</span>
+          <div class="footer-bottom-links">
+            <a href="#teams">Domains</a>
+            <a href="#leadership">Core Badges</a>
+            <a href="#home">Back to top ↑</a>
+            <a href="${COMMUNITY_URL}" target="_blank" rel="noopener noreferrer">Official GDG Page ↗</a>
+          </div>
+        </div>
+      </div>
     </footer>
-    <div id="detail-layer" class="detail-layer" hidden></div>`;
+
+    <div id="detail-layer" class="detail-layer" hidden></div>
+    <div id="toast" class="toast" role="status" aria-live="polite"></div>`;
+
+  const ambientLayer = document.querySelector('.gdg-ambient');
+  if (ambientLayer && ambientLayer.parentElement !== app) {
+    app.prepend(ambientLayer);
+  }
 }
 
 renderApp();
 
-const detailLayer = document.querySelector('#detail-layer');
+// ---------------------------------------------------------------
+// SITE INTERACTIONS
+// ---------------------------------------------------------------
+const detailLayer = document.getElementById('detail-layer');
+const toast = document.getElementById('toast');
 
-function detailSocialCard(person, teamName) {
-  return teamProfileCard({ ...person, accent: person.accent || 'blue' }, [teamName]);
+function showToast(message) {
+  if (!toast) return;
+  toast.textContent = message;
+  toast.classList.add('is-visible');
+  window.clearTimeout(showToast.timer);
+  showToast.timer = window.setTimeout(() => toast.classList.remove('is-visible'), 2600);
 }
 
-function renderTeamDetail(team) {
-  const roster = data.TEAM_ROSTERS[team.id];
-  const peopleCount = roster.leaders.length + roster.teammates.length;
-  const leaderCards = roster.leaders.map((person) => detailSocialCard(person, team.name)).join('');
-  const memberCards = roster.teammates.map((person) => detailSocialCard(person, team.name)).join('');
-  return `
-    <div class="detail-page detail-page--team detail-page--${escapeHTML(team.accent)}">
-      <div class="detail-nav">
-        <a class="detail-back" href="#teams">${icon('arrow')} <span>Back to all teams</span></a>
-        <a class="detail-brand" href="#home" aria-label="GDG on Campus CIT home"><img src="/gdg-cit-wordmark.png" alt="Google Developer Group — Cambridge Institute of Technology" /></a>
-      </div>
-      <section class="detail-hero team-detail-hero">
-        <div class="detail-hero-copy">
-          <span class="detail-kicker">TEAM ${escapeHTML(team.index)} · ${escapeHTML(team.name)}</span>
-          <h1>${escapeHTML(team.name)}</h1>
-          <p class="detail-tagline">${escapeHTML(team.tagline)}</p>
-          <p class="detail-description">${escapeHTML(team.description)}</p>
-          <div class="detail-tags">${team.focusAreas.map((area) => `<span>${escapeHTML(area)}</span>`).join('')}</div>
-        </div>
-        <div class="detail-team-stat"><strong>${String(peopleCount).padStart(2, '0')}</strong><span>TEAM MEMBERS<br />AND LEADS</span><i>${icon(team.iconKey)}</i></div>
-      </section>
-      <section class="detail-roster-section">
-        <div class="detail-section-heading"><div><span class="detail-kicker">THE PEOPLE BEHIND THE WORK</span><h2>Meet the team.</h2></div><p>Connect with the people building, learning and creating in ${escapeHTML(team.name)}.</p></div>
-        <div class="detail-roster-group">
-          <div class="detail-group-heading"><h3>Team leadership</h3><span>${String(roster.leaders.length).padStart(2, '0')} PROFILES</span></div>
-          <div class="people-grid detail-people-grid">${leaderCards}</div>
-        </div>
-        <div class="detail-roster-group">
-          <div class="detail-group-heading"><h3>Team members</h3><span>${String(roster.teammates.length).padStart(2, '0')} PROFILES</span></div>
-          <div class="people-grid detail-people-grid">${memberCards}</div>
-        </div>
-      </section>
-      <div class="detail-page-footer"><img src="/gdg-cit-logo.png" alt="" /><span>GOOGLE DEVELOPER GROUPS ON CAMPUS · CAMBRIDGE INSTITUTE OF TECHNOLOGY</span><a href="#teams">Explore another team ${icon('arrowUpRight')}</a></div>
-    </div>`;
+function updateThemeButton() {
+  const dark = document.body.classList.contains('theme-dark');
+  const iconNode = document.getElementById('themeIcon');
+  const labelNode = document.getElementById('themeLabel');
+  if (iconNode) iconNode.innerHTML = icon(dark ? 'sun' : 'moon');
+  if (labelNode) labelNode.textContent = dark ? 'Light' : 'Dark';
+  const meta = document.querySelector('meta[name="theme-color"]');
+  if (meta) meta.setAttribute('content', dark ? '#0A0D13' : '#F8F9FA');
 }
 
-function eventGallery(event) {
-  const images = event.galleryImages || [];
-  if (!images.length) {
-    return `<div class="event-gallery-empty"><span>${icon('image')}</span><strong>Gallery not available in the supplied archive</strong><p>The previous website ZIP did not contain event photographs for this event. The event details are still available here.</p></div>`;
-  }
-  return `<div class="event-gallery-grid">${images.map((src, index) => `
-    <a class="event-gallery-item" href="${escapeHTML(src)}" target="_blank" rel="noopener noreferrer">
-      <img src="${escapeHTML(src)}" alt="${escapeHTML(event.title)} — event photo ${index + 1}" loading="lazy" />
-      <span>${String(index + 1).padStart(2, '0')}</span>
-    </a>`).join('')}</div>`;
-}
+try {
+  if (localStorage.getItem('gdgc-theme') === 'dark') document.body.classList.add('theme-dark');
+} catch {}
+updateThemeButton();
 
-function eventHighlights(event) {
-  const highlights = event.highlights || [];
-  if (!highlights.length) return '';
-  return `<section class="event-detail-section"><span class="detail-kicker">03 / HIGHLIGHTS</span><h2>What made it special.</h2><div class="event-detail-highlights">${highlights.map((item, index) => `
-    <article class="event-detail-highlight"><span>${String(index + 1).padStart(2, '0')}</span><div><h3>${escapeHTML(item.label || item.title || '')}</h3><p>${escapeHTML(item.value || item.text || '')}</p></div></article>`).join('')}</div></section>`;
-}
-
-function renderEventDetail(event) {
-  const agenda = event.agenda || [];
-  return `
-    <div class="detail-page detail-page--event detail-page--event-${escapeHTML(event.accent || 'blue')}">
-      <div class="detail-nav">
-        <a class="detail-back" href="#events">${icon('arrow')} <span>Back to events</span></a>
-        <a class="detail-brand" href="#home" aria-label="GDG on Campus CIT home"><img src="/gdg-cit-wordmark.png" alt="Google Developer Group — Cambridge Institute of Technology" /></a>
-      </div>
-      <section class="event-detail-hero">
-        <div class="event-detail-cover">${eventImage(event)}</div>
-        <div class="event-detail-hero-copy">
-          <span class="detail-kicker">${escapeHTML(event.category)} · ${escapeHTML(event.date)}</span>
-          <h1>${escapeHTML(event.title)}</h1>
-          <p>${escapeHTML(event.summary)}</p>
-          <div class="event-detail-meta"><span>${icon('calendar')} ${escapeHTML(event.date)}</span><span>${icon('map')} ${escapeHTML(event.venue)}</span></div>
-        </div>
-      </section>
-      <section class="event-detail-layout">
-        <div class="event-detail-main">
-          <section class="event-detail-section"><span class="detail-kicker">01 / THE EVENT</span><h2>About this event.</h2><p class="event-detail-description">${escapeHTML(event.fullDescription || event.summary).replace(/\n/g, '<br /><br />')}</p></section>
-          <section class="event-detail-section"><span class="detail-kicker">02 / MOMENTS</span><h2>Event gallery.</h2>${eventGallery(event)}</section>
-          ${event.featuredPerson ? `<section class="event-detail-section"><span class="detail-kicker">03 / SESSION SPOTLIGHT</span><h2>Featured speaker.</h2><article class="event-speaker-card"><img src="${escapeHTML(event.featuredPerson.image)}" alt="${escapeHTML(event.featuredPerson.name)}" loading="lazy" /><div><h3>${escapeHTML(event.featuredPerson.name)}</h3><p>${escapeHTML(event.featuredPerson.role)}</p></div></article></section>` : ''}
-          ${eventHighlights(event)}
-          ${agenda.length ? `<section class="event-detail-section"><span class="detail-kicker">04 / RUN OF SHOW</span><h2>Event flow.</h2><ol class="event-agenda">${agenda.map((item) => `<li>${escapeHTML(item)}</li>`).join('')}</ol></section>` : ''}
-        </div>
-        <aside class="event-detail-sidebar">
-          <div class="event-fact-card"><span>${icon('calendar')}</span><small>DATE</small><strong>${escapeHTML(event.date)}</strong></div>
-          <div class="event-fact-card"><span>${icon('map')}</span><small>VENUE</small><strong>${escapeHTML(event.venue)}</strong></div>
-          <div class="event-fact-card"><span>${icon('users')}</span><small>FORMAT</small><strong>${escapeHTML(event.category)}</strong></div>
-          ${event.participation ? `<div class="event-fact-card"><span>${icon('spark')}</span><small>PARTICIPATION</small><strong>${escapeHTML(event.participation)}</strong></div>` : ''}
-        </aside>
-      </section>
-      <div class="detail-page-footer"><img src="/gdg-cit-logo.png" alt="" /><span>EVENT ARCHIVE · GDG ON CAMPUS · CAMBRIDGE INSTITUTE OF TECHNOLOGY</span><a href="#events">Back to all events ${icon('arrowUpRight')}</a></div>
-    </div>`;
-}
-
-function renderDetailFromHash() {
-  if (!detailLayer) return;
-  const teamMatch = window.location.hash.match(/^#team\/([^/]+)$/);
-  const eventMatch = window.location.hash.match(/^#event\/([^/]+)$/);
-  if (teamMatch) {
-    const team = data.TEAMS.find((item) => item.id === decodeURIComponent(teamMatch[1]));
-    if (team) {
-      detailLayer.innerHTML = renderTeamDetail(team);
-      detailLayer.hidden = false;
-      document.body.classList.add('detail-open');
-      detailLayer.scrollTop = 0;
-      attachPhotoFallbacks(detailLayer);
-      return;
-    }
-  }
-  if (eventMatch) {
-    const event = data.EVENTS.find((item) => item.id === decodeURIComponent(eventMatch[1]));
-    if (event) {
-      detailLayer.innerHTML = renderEventDetail(event);
-      detailLayer.hidden = false;
-      document.body.classList.add('detail-open');
-      detailLayer.scrollTop = 0;
-      attachPhotoFallbacks(detailLayer);
-      return;
-    }
-  }
-  detailLayer.hidden = true;
-  detailLayer.innerHTML = '';
-  document.body.classList.remove('detail-open');
-}
-
-window.addEventListener('hashchange', renderDetailFromHash);
-document.addEventListener('click', (event) => {
-  const teamTile = event.target.closest('[data-team-open]');
-  if (teamTile && !event.target.closest('a, button')) {
-    window.location.hash = `team/${teamTile.dataset.teamOpen}`;
-    return;
-  }
-  const eventTile = event.target.closest('[data-event-open]');
-  if (eventTile && !event.target.closest('a, button')) {
-    window.location.hash = `event/${eventTile.dataset.eventOpen}`;
-  }
-});
-document.addEventListener('keydown', (event) => {
-  if (event.key === 'Escape' && detailLayer && !detailLayer.hidden) {
-    window.location.hash = detailLayer.querySelector('.detail-page--team') ? 'teams' : 'events';
-    return;
-  }
-  if ((event.key === 'Enter' || event.key === ' ') && event.target.matches('[data-team-open], [data-event-open]')) {
-    event.preventDefault();
-    const tile = event.target;
-    window.location.hash = tile.dataset.teamOpen ? `team/${tile.dataset.teamOpen}` : `event/${tile.dataset.eventOpen}`;
-  }
-});
-renderDetailFromHash();
-
-function attachPhotoFallbacks(root = document) {
-  root.querySelectorAll('img.person-photo, .team-mini-person img, .team-lead-preview img, .advisor-photo img, .person-photo-wrap img').forEach((img) => {
-    img.addEventListener('error', () => {
-      img.classList.add('image-unavailable');
-      img.alt = 'Profile image unavailable';
-    }, { once: true });
-  });
-}
-
-function renderDirectory(filter = 'all', search = '') {
-  const grid = document.querySelector('#people-grid');
-  const count = document.querySelector('#directory-count');
-  const empty = document.querySelector('#people-empty');
-  if (!grid) return;
-  const source = filter === 'all'
-    ? uniqueRoster
-    : rosterEntries.filter((person) => person.teamId === filter);
-  const query = search.trim().toLowerCase();
-  const people = source.filter((person) => {
-    const teams = person.teamNames || [person.teamName];
-    return `${person.name} ${person.role} ${teams.join(' ')}`.toLowerCase().includes(query);
-  });
-  grid.innerHTML = people.map((person) => teamProfileCard(person, person.teamNames || [person.teamName])).join('');
-  count.textContent = `${people.length} ${people.length === 1 ? 'person' : 'people'}`;
-  empty.hidden = people.length > 0;
-  attachPhotoFallbacks(grid);
-  observeReveals(grid);
-}
-
-let activeFilter = 'all';
-const searchInput = document.querySelector('#people-search');
-document.querySelectorAll('[data-filter]').forEach((button) => {
-  button.addEventListener('click', () => {
-    activeFilter = button.dataset.filter;
-    document.querySelectorAll('[data-filter]').forEach((tab) => tab.classList.toggle('is-active', tab === button));
-    renderDirectory(activeFilter, searchInput?.value || '');
-  });
-});
-searchInput?.addEventListener('input', () => renderDirectory(activeFilter, searchInput.value));
-document.querySelectorAll('[data-filter-team]').forEach((link) => {
-  link.addEventListener('click', () => {
-    const teamId = link.dataset.filterTeam;
-    const tab = document.querySelector(`[data-filter="${CSS.escape(teamId)}"]`);
-    if (tab) {
-      activeFilter = teamId;
-      document.querySelectorAll('[data-filter]').forEach((item) => item.classList.toggle('is-active', item === tab));
-      renderDirectory(activeFilter, '');
-    }
-  });
+document.getElementById('themeToggleBtn')?.addEventListener('click', () => {
+  document.body.classList.toggle('theme-dark');
+  try {
+    localStorage.setItem('gdgc-theme', document.body.classList.contains('theme-dark') ? 'dark' : 'light');
+  } catch {}
+  updateThemeButton();
 });
 
 const siteHeader = document.querySelector('.site-header');
-const updateHeaderOnScroll = () => {
-  siteHeader?.classList.toggle('is-scrolled', window.scrollY > 36);
-};
-window.addEventListener('scroll', updateHeaderOnScroll, { passive: true });
-updateHeaderOnScroll();
-
+const mainNav = document.querySelector('.main-nav');
 const menuToggle = document.querySelector('.menu-toggle');
-const nav = document.querySelector('.main-nav');
+const updateHeader = () => siteHeader?.classList.toggle('is-scrolled', window.scrollY > 28);
+window.addEventListener('scroll', updateHeader, { passive: true });
+updateHeader();
+
 menuToggle?.addEventListener('click', () => {
-  const open = menuToggle.getAttribute('aria-expanded') !== 'true';
+  const open = mainNav?.classList.toggle('is-open') || false;
   menuToggle.setAttribute('aria-expanded', String(open));
-  menuToggle.setAttribute('aria-label', open ? 'Close navigation' : 'Open navigation');
   menuToggle.innerHTML = icon(open ? 'close' : 'menu');
-  nav.classList.toggle('is-open', open);
 });
-nav?.querySelectorAll('a').forEach((link) => link.addEventListener('click', () => {
-  nav.classList.remove('is-open');
+mainNav?.querySelectorAll('a').forEach((link) => link.addEventListener('click', () => {
+  mainNav.classList.remove('is-open');
   menuToggle?.setAttribute('aria-expanded', 'false');
-  if (menuToggle) { menuToggle.innerHTML = icon('menu'); menuToggle.setAttribute('aria-label', 'Open navigation'); }
+  if (menuToggle) menuToggle.innerHTML = icon('menu');
 }));
 
+// Bento controls: classic/tall, arrow/asterisk and drawer behavior.
+const bentoGrid = document.getElementById('bentoGrid');
+document.querySelectorAll('[data-layout]').forEach((button) => {
+  button.addEventListener('click', () => {
+    const tall = button.dataset.layout === 'tall';
+    bentoGrid?.classList.toggle('layout-classic', !tall);
+    bentoGrid?.classList.toggle('layout-tall', tall);
+    document.querySelectorAll('[data-layout]').forEach((item) => item.classList.toggle('active', item === button));
+  });
+});
+document.querySelectorAll('[data-websticker]').forEach((button) => {
+  button.addEventListener('click', () => {
+    bentoGrid?.classList.toggle('web-asterisk', button.dataset.websticker === 'asterisk');
+    document.querySelectorAll('[data-websticker]').forEach((item) => item.classList.toggle('active', item === button));
+  });
+});
+document.querySelectorAll('[data-tags]').forEach((button) => {
+  button.addEventListener('click', () => {
+    bentoGrid?.classList.toggle('expand-all', button.dataset.tags === 'expand');
+    document.querySelectorAll('[data-tags]').forEach((item) => item.classList.toggle('active', item === button));
+  });
+});
+
+function toggleDomainCard(card) {
+  const teamId = card.dataset.domain;
+  if (teamId) openTeamDetail(teamId);
+}
+document.querySelectorAll('.domain-card').forEach((card) => {
+  card.addEventListener('click', (event) => {
+    if (event.target.closest('a, button')) return;
+    toggleDomainCard(card);
+  });
+  card.addEventListener('keydown', (event) => {
+    if ((event.key === 'Enter' || event.key === ' ') && !event.target.closest('a, button')) {
+      event.preventDefault();
+      toggleDomainCard(card);
+    }
+  });
+});
+
+// Organizer passes: flip on tap/click, tilt and holographic glare on pointer movement.
+document.querySelectorAll('.id-card-slot').forEach((slot) => {
+  const tilt = slot.querySelector('.id-card-tilt');
+  const glare = slot.querySelector('.id-glare');
+  const flip = () => {
+    const flipped = slot.classList.toggle('is-flipped');
+    slot.setAttribute('aria-pressed', String(flipped));
+  };
+
+  slot.setAttribute('aria-pressed', 'false');
+  slot.addEventListener('click', (event) => {
+    if (event.target.closest('a, button')) return;
+    flip();
+  });
+  slot.addEventListener('keydown', (event) => {
+    if (event.key === 'Enter' || event.key === ' ') {
+      event.preventDefault();
+      flip();
+    }
+  });
+  slot.addEventListener('pointermove', (event) => {
+    if (event.pointerType === 'touch') return;
+    const rect = slot.getBoundingClientRect();
+    const x = (event.clientX - rect.left) / rect.width;
+    const y = (event.clientY - rect.top) / rect.height;
+    if (tilt) {
+      tilt.style.setProperty('--ry', ((x - 0.5) * 7).toFixed(2) + 'deg');
+      tilt.style.setProperty('--rx', ((0.5 - y) * 6).toFixed(2) + 'deg');
+    }
+    if (glare) {
+      glare.style.opacity = '1';
+      glare.style.background = 'radial-gradient(circle at ' + (x * 100) + '% ' + (y * 100) + '%, rgba(255,255,255,.72), rgba(255,255,255,.10) 24%, transparent 58%)';
+    }
+  });
+  slot.addEventListener('pointerleave', () => {
+    if (tilt) {
+      tilt.style.setProperty('--ry', '0deg');
+      tilt.style.setProperty('--rx', '0deg');
+    }
+    if (glare) glare.style.opacity = '';
+  });
+});
+
+const badgesGrid = document.getElementById('badgesGrid');
+document.querySelectorAll('[data-badgelayout]').forEach((button) => {
+  button.addEventListener('click', () => {
+    const pinboard = button.dataset.badgelayout === 'pinboard';
+    badgesGrid?.classList.toggle('layout-pinboard', pinboard);
+    badgesGrid?.classList.toggle('layout-staggered', !pinboard);
+    document.querySelectorAll('[data-badgelayout]').forEach((item) => item.classList.toggle('active', item === button));
+  });
+});
+
+// Directory filters and search.
+function renderDirectory(filter = 'all', searchText = '') {
+  const grid = document.getElementById('people-grid');
+  const count = document.getElementById('directory-count');
+  const empty = document.getElementById('people-empty');
+  if (!grid) return;
+
+  const source = filter === 'all' ? uniqueRoster : rosterEntries.filter((person) => person.teamId === filter);
+  const query = searchText.trim().toLowerCase();
+  const people = source.filter((person) => {
+    const teams = person.teamNames || [person.teamName || ''];
+    return (person.name + ' ' + (person.role || '') + ' ' + teams.join(' ')).toLowerCase().includes(query);
+  });
+
+  grid.innerHTML = people.map((person) => renderMiniPass(person, person.teamNames || [person.teamName || 'Community'])).join('');
+  if (count) count.textContent = people.length + (people.length === 1 ? ' person' : ' people');
+  if (empty) empty.hidden = people.length > 0;
+  observeReveals(grid);
+}
+let activeFilter = 'all';
+const peopleSearch = document.getElementById('people-search');
+document.querySelectorAll('[data-filter]').forEach((button) => {
+  button.addEventListener('click', () => {
+    activeFilter = button.dataset.filter || 'all';
+    document.querySelectorAll('[data-filter]').forEach((item) => item.classList.toggle('is-active', item === button));
+    renderDirectory(activeFilter, peopleSearch?.value || '');
+  });
+});
+peopleSearch?.addEventListener('input', () => renderDirectory(activeFilter, peopleSearch.value));
+
+// FAQ accordion.
 document.querySelectorAll('.faq-question').forEach((button) => {
   button.addEventListener('click', () => {
     const item = button.closest('.faq-item');
-    const wasOpen = item.classList.contains('is-open');
-    document.querySelectorAll('.faq-item.is-open').forEach((openItem) => {
-      openItem.classList.remove('is-open');
-      openItem.querySelector('.faq-question')?.setAttribute('aria-expanded', 'false');
-    });
-    if (!wasOpen) {
-      item.classList.add('is-open');
-      button.setAttribute('aria-expanded', 'true');
-    }
+    const isOpen = item?.classList.toggle('is-open') || false;
+    button.setAttribute('aria-expanded', String(isOpen));
   });
 });
 
+// Member ID cards flip on click, touch and keyboard, including dynamically opened team pages.
+document.addEventListener('click', (event) => {
+  const card = event.target.closest('.pass-card');
+  if (!card || event.target.closest('a, button')) return;
+  const flipped = card.classList.toggle('is-flipped');
+  card.setAttribute('aria-pressed', String(flipped));
+});
+document.addEventListener('keydown', (event) => {
+  const card = event.target.closest('.pass-card');
+  if (!card || event.target !== card) return;
+  if (event.key === 'Enter' || event.key === ' ') {
+    event.preventDefault();
+    const flipped = card.classList.toggle('is-flipped');
+    card.setAttribute('aria-pressed', String(flipped));
+  }
+});
 
-const contactForm = document.querySelector('#contact-form');
-contactForm?.addEventListener('submit', (submitEvent) => {
-  submitEvent.preventDefault();
-  if (!contactForm.reportValidity()) return;
-  const values = new FormData(contactForm);
-  const enquiryType = String(values.get('enquiryType') || 'General enquiry');
-  const subject = `GDG on Campus CIT — ${enquiryType}`;
+// Detail overlay pages for teams and events.
+function closeDetail() {
+  if (!detailLayer) return;
+  detailLayer.hidden = true;
+  detailLayer.innerHTML = '';
+  document.body.style.overflow = '';
+  if (location.hash.startsWith('#team/') || location.hash.startsWith('#event/')) {
+    history.replaceState(null, '', location.pathname + location.search);
+  }
+}
+function openDetail(markup, hash) {
+  if (!detailLayer) return;
+  detailLayer.innerHTML = markup;
+  detailLayer.hidden = false;
+  document.body.style.overflow = 'hidden';
+  if (hash) history.pushState({ detail: hash }, '', hash);
+  detailLayer.querySelector('[data-detail-close]')?.addEventListener('click', closeDetail);
+  observeReveals(detailLayer);
+  detailLayer.scrollTop = 0;
+}
+function detailHeader(kicker) {
+  return '<div class="detail-nav"><a href="#home" aria-label="GDG on Campus CIT"><img src="/gdg-cit-wordmark.png" alt="GDG on Campus CIT" /></a><span class="eyebrow-pill">' + escapeHTML(kicker) + '</span><button type="button" class="neo-btn neo-btn--white" data-detail-close>' + icon('arrowBack') + ' Back to website</button></div>';
+}
+function openTeamDetail(teamId) {
+  const team = data.TEAMS.find((item) => item.id === teamId);
+  const roster = data.TEAM_ROSTERS[teamId];
+  if (!team || !roster) return;
+
+  const leaders = roster.leaders.map((person) => renderMiniPass(person, [team.name])).join('');
+  const members = roster.teammates.map((person) => renderMiniPass(person, [team.name])).join('');
+  const total = roster.leaders.length + roster.teammates.length;
+  const markup = '<div class="detail-page">' +
+    detailHeader('DOMAIN // ' + team.index) +
+    '<section class="detail-hero" style="--id-accent:var(--gdg-' + (team.accent || 'blue') + ');">' +
+      '<div><span class="eyebrow-pill">GDGoC CIT // TEAM ROSTER</span><h1>' + escapeHTML(team.name) + '</h1><p>' + escapeHTML(team.description || team.tagline || '') + '</p>' +
+      '<div class="tags-list">' + (team.focusAreas || []).map((tag) => '<span class="focus-tag">' + escapeHTML(tag) + '</span>').join('') + '</div></div>' +
+      '<div class="detail-stat-box"><strong>' + total + '</strong><span>BUILDERS</span></div>' +
+    '</section>' +
+    '<div class="detail-roster-heading"><span class="eyebrow-pill">TEAM LEADERS</span><h2>Guiding the work.</h2></div>' +
+    '<div class="people-grid detail-roster-grid">' + leaders + '</div>' +
+    '<div class="detail-roster-heading"><span class="eyebrow-pill">TEAM MEMBERS</span><h2>Building together.</h2></div>' +
+    '<div class="people-grid detail-roster-grid">' + members + '</div>' +
+  '</div>';
+  openDetail(markup, '#team/' + teamId);
+}
+
+function openEventDetail(eventId) {
+  const event = data.EVENTS.find((item) => item.id === eventId);
+  if (!event) return;
+  const description = event.fullDescription || event.summary || 'A GDG on Campus CIT community event focused on learning, building and sharing ideas.';
+  const galleryRaw = event.galleryImages || event.gallery || event.galleryItems || [];
+  let gallery = (Array.isArray(galleryRaw) ? galleryRaw : []).map((item) => {
+    const src = typeof item === 'string' ? item : (item.url || item.src || item.image || '');
+    const caption = typeof item === 'string' ? '' : (item.caption || item.alt || '');
+    return { src, caption };
+  }).filter((item) => item.src);
+  if (event.coverImageUrl) gallery = gallery.filter((item) => item.src !== event.coverImageUrl);
+  const galleryMarkup = gallery.length
+    ? '<section class="event-detail-section event-gallery-section"><div class="event-detail-section-head"><div><span class="eyebrow-pill">PHOTO RECAP</span><h2>Moments from the event.</h2></div><span class="event-photo-count">' + gallery.length + ' PHOTOS</span></div><div class="event-detail-gallery">' +
+      gallery.map((item, index) => {
+        const caption = item.caption || (event.galleryCaptions || [])[index] || '';
+        return '<figure class="event-gallery-item"><img src="' + escapeHTML(item.src) + '" alt="' + escapeHTML(caption || (event.title + ' event photo ' + (index + 1))) + '" loading="lazy" decoding="async" /><figcaption>' + escapeHTML(caption || ('Photo ' + String(index + 1).padStart(2, '0'))) + '</figcaption></figure>';
+      }).join('') + '</div></section>'
+    : '';
+  const cover = event.coverImageUrl || (gallery[0] && gallery[0].src) || '';
+  const coverMarkup = cover
+    ? '<div class="event-detail-cover"><img src="' + escapeHTML(cover) + '" alt="' + escapeHTML(event.title) + ' event highlight" decoding="async" /><span class="event-cover-label">' + escapeHTML(event.category || 'EVENT') + ' // GDGoC CIT</span></div>'
+    : '<div class="event-detail-cover event-detail-cover--fallback"><span>' + escapeHTML(event.category || 'GDGoC CIT EVENT') + '</span><strong>' + escapeHTML(event.title) + '</strong></div>';
+  const highlights = Array.isArray(event.highlights) ? event.highlights : [];
+  const highlightsMarkup = highlights.length
+    ? '<div class="event-highlights-grid">' + highlights.map((fact) => '<div class="event-highlight-card"><small>' + escapeHTML(fact.label || 'Highlight') + '</small><strong>' + escapeHTML(fact.value || '') + '</strong></div>').join('') + '</div>'
+    : '';
+  const agenda = Array.isArray(event.agenda) ? event.agenda : [];
+  const agendaMarkup = agenda.length
+    ? '<section class="event-detail-card"><div class="event-detail-section-head"><div><span class="eyebrow-pill">RUN OF SHOW</span><h2>How it unfolded.</h2></div></div><ol class="event-agenda">' + agenda.map((item) => '<li>' + escapeHTML(item) + '</li>').join('') + '</ol></section>'
+    : '';
+  const markup = '<div class="detail-page event-detail-page">' +
+    detailHeader('EVENT ARCHIVE // ' + escapeHTML(event.category || 'HIGHLIGHT')) +
+    '<section class="event-detail-intro">' + coverMarkup +
+      '<div class="event-detail-title-row"><div><span class="eyebrow-pill">' + escapeHTML(event.date || '') + '</span><h1>' + escapeHTML(event.title) + '</h1><p class="event-detail-description">' + escapeHTML(event.summary || description) + '</p><p class="event-detail-venue">' + icon('map') + ' ' + escapeHTML(event.venue || 'Cambridge Institute of Technology, Bengaluru') + '</p></div><div class="detail-stat-box"><strong>' + escapeHTML(event.index || '★') + '</strong><span>' + escapeHTML(event.category || 'EVENT') + '</span></div></div>' +
+    '</section>' +
+    '<section class="event-detail-section"><div class="event-detail-section-head"><div><span class="eyebrow-pill">EVENT SNAPSHOT</span><h2>What it was about.</h2></div></div><div class="event-detail-card event-detail-about"><p>' + escapeHTML(description) + '</p></div>' + highlightsMarkup + '</section>' +
+    agendaMarkup + galleryMarkup + '</div>';
+  openDetail(markup, '#event/' + eventId);
+}
+document.addEventListener('click', (event) => {
+  const link = event.target.closest('a[href^="#team/"]');
+  if (!link) return;
+  const match = (link.getAttribute('href') || '').match(/^#team\/(.+)$/);
+  if (!match) return;
+  event.preventDefault();
+  openTeamDetail(decodeURIComponent(match[1]));
+});
+document.querySelectorAll('[data-event-open]').forEach((card) => {
+  card.addEventListener('click', (event) => {
+    if (event.target.closest('a, button')) return;
+    openEventDetail(card.dataset.eventOpen);
+  });
+  card.addEventListener('keydown', (event) => {
+    if (event.key === 'Enter' || event.key === ' ') {
+      event.preventDefault();
+      openEventDetail(card.dataset.eventOpen);
+    }
+  });
+});
+document.addEventListener('keydown', (event) => {
+  if (event.key === 'Escape' && detailLayer && !detailLayer.hidden) closeDetail();
+});
+window.addEventListener('popstate', () => {
+  if (detailLayer && !detailLayer.hidden) closeDetail();
+});
+
+// Contact form opens a pre-filled Gmail draft; no data is stored by the website.
+document.getElementById('contact-form')?.addEventListener('submit', (event) => {
+  event.preventDefault();
+  const form = event.currentTarget;
+  if (!form.reportValidity()) return;
+  const values = new FormData(form);
+  const subject = 'GDG on Campus CIT — ' + String(values.get('enquiryType') || 'General enquiry');
   const body = [
-    `Name: ${values.get('name') || ''}`,
-    `Email: ${values.get('email') || ''}`,
-    `Organization: ${values.get('organization') || 'Not provided'}`,
-    `Enquiry type: ${enquiryType}`,
+    'Name: ' + values.get('name'),
+    'Email: ' + values.get('email'),
+    'Organization: ' + (values.get('organization') || 'Not provided'),
     '',
     'Message:',
-    String(values.get('message') || ''),
+    values.get('message'),
   ].join('\n');
-  const composeUrl = buildGmailComposeUrl({ subject, body });
-  const composeWindow = window.open(composeUrl, '_blank');
-  if (composeWindow) composeWindow.opener = null;
-  else window.location.assign(composeUrl);
+  const params = new URLSearchParams({ view: 'cm', fs: '1', to: 'gdsc@cambridge.edu.in', su: subject, body });
+  window.open('https://mail.google.com/mail/?' + params.toString(), '_blank', 'noopener,noreferrer');
 });
 
+// Drag stickers and subtle hero tilt.
+document.querySelectorAll('[data-drag]').forEach((sticker) => {
+  let startX = 0, startY = 0, originX = 0, originY = 0, dragging = false;
+  sticker.style.touchAction = 'none';
+  sticker.addEventListener('pointerdown', (event) => {
+    dragging = true;
+    startX = event.clientX;
+    startY = event.clientY;
+    originX = sticker.offsetLeft;
+    originY = sticker.offsetTop;
+    sticker.setPointerCapture(event.pointerId);
+  });
+  sticker.addEventListener('pointermove', (event) => {
+    if (!dragging) return;
+    sticker.style.left = (originX + event.clientX - startX) + 'px';
+    sticker.style.top = (originY + event.clientY - startY) + 'px';
+    sticker.style.right = 'auto';
+    sticker.style.bottom = 'auto';
+  });
+  sticker.addEventListener('pointerup', () => { dragging = false; });
+  sticker.addEventListener('pointercancel', () => { dragging = false; });
+});
+
+const heroStage = document.getElementById('heroStage');
+const heroCube = document.getElementById('heroCubeCard');
+heroStage?.addEventListener('pointermove', (event) => {
+  const rect = heroStage.getBoundingClientRect();
+  const x = (event.clientX - rect.left) / rect.width - 0.5;
+  const y = (event.clientY - rect.top) / rect.height - 0.5;
+  if (heroCube) heroCube.style.transform = 'perspective(1000px) rotateY(' + (x * 7) + 'deg) rotateX(' + (y * -7) + 'deg)';
+});
+heroStage?.addEventListener('pointerleave', () => {
+  if (heroCube) heroCube.style.transform = '';
+});
+
+// Reveal-on-scroll.
 const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-const revealObserver = new IntersectionObserver((entries) => {
-  entries.forEach((entry) => {
-    if (entry.isIntersecting) {
-      entry.target.classList.add('is-visible');
-      revealObserver.unobserve(entry.target);
-    }
-  });
-}, { threshold: 0.12, rootMargin: '0px 0px -40px 0px' });
-
+let revealObserver;
+if ('IntersectionObserver' in window) {
+  revealObserver = new IntersectionObserver((entries) => {
+    entries.forEach((entry) => {
+      if (entry.isIntersecting) {
+        entry.target.classList.add('is-visible');
+        revealObserver.unobserve(entry.target);
+      }
+    });
+  }, { threshold: 0.12, rootMargin: '0px 0px -36px 0px' });
+}
 function observeReveals(root = document) {
-  root.querySelectorAll('.reveal:not(.is-visible)').forEach((element) => revealObserver.observe(element));
+  const nodes = root.querySelectorAll('.reveal:not(.is-visible)');
+  if (reducedMotion || !revealObserver) nodes.forEach((node) => node.classList.add('is-visible'));
+  else nodes.forEach((node) => revealObserver.observe(node));
 }
+observeReveals();
 
-if (!reducedMotion) observeReveals();
-else document.querySelectorAll('.reveal').forEach((element) => element.classList.add('is-visible'));
-
-const teamSection = document.querySelector('.team-scroll-section');
-const teamStage = document.querySelector('.team-stage');
-const teamTrack = document.querySelector('.team-track');
-const teamProgress = document.querySelector('.team-progress-line i');
-const teamCurrent = document.querySelector('.team-current');
-const teamFoot = document.querySelector('.team-stage-foot-right');
-const teamDots = [...document.querySelectorAll('[data-team-dot]')];
-let scrollFrame = 0;
-let activeTeamIndex = -1;
-let teamScrollMetrics = { top: 0, distance: 1, maxTranslate: 0 };
-
-function refreshTeamScrollMetrics() {
-  if (!teamSection || !teamStage || !teamTrack) return;
-  teamScrollMetrics = {
-    top: teamSection.getBoundingClientRect().top + window.scrollY,
-    distance: Math.max(1, teamSection.offsetHeight - window.innerHeight),
-    maxTranslate: Math.max(0, teamTrack.scrollWidth - teamStage.clientWidth),
-  };
-}
-
-function setTeamIndex(index) {
-  const safe = Math.min(data.TEAMS.length - 1, Math.max(0, index));
-  if (safe === activeTeamIndex) return;
-  activeTeamIndex = safe;
-  teamDots.forEach((dot, i) => dot.classList.toggle('is-active', i === safe));
-  teamTrack?.querySelectorAll('[data-team-panel]').forEach((panel, i) => {
-    panel.classList.toggle('is-active', i === safe);
-    panel.setAttribute('aria-current', i === safe ? 'true' : 'false');
-  });
-  if (teamCurrent) teamCurrent.textContent = String(safe + 1).padStart(2, '0');
-  if (teamFoot) teamFoot.textContent = `${String(safe + 1).padStart(2, '0')} — 05`;
-  if (teamProgress) teamProgress.style.transform = `scaleX(${(safe + 1) / data.TEAMS.length})`;
-}
-
-function updateTeamScroll() {
-  scrollFrame = 0;
-  if (!teamSection || !teamStage || !teamTrack || window.innerWidth <= 900) return;
-  const progress = Math.max(0, Math.min(1,
-    (window.scrollY - teamScrollMetrics.top) / teamScrollMetrics.distance
-  ));
-  teamTrack.style.transform = `translate3d(${-teamScrollMetrics.maxTranslate * progress}px, 0, 0)`;
-  setTeamIndex(Math.min(data.TEAMS.length - 1, Math.floor(progress * data.TEAMS.length)));
-}
-
-function requestTeamScrollUpdate() {
-  if (!scrollFrame) scrollFrame = window.requestAnimationFrame(updateTeamScroll);
-}
-
-function handleTeamResize() {
-  refreshTeamScrollMetrics();
-  requestTeamScrollUpdate();
-}
-
-window.addEventListener('scroll', requestTeamScrollUpdate, { passive: true });
-window.addEventListener('resize', handleTeamResize, { passive: true });
-refreshTeamScrollMetrics();
-teamDots.forEach((dot) => dot.addEventListener('click', () => {
-  if (window.innerWidth <= 900) {
-    document.querySelector(`[data-team-panel="${CSS.escape(data.TEAMS[Number(dot.dataset.teamDot)].id)}"]`)?.scrollIntoView({ behavior: reducedMotion ? 'auto' : 'smooth', inline: 'start', block: 'nearest' });
-  } else if (teamSection) {
-    const index = Number(dot.dataset.teamDot);
-    const destination = teamScrollMetrics.top + (teamScrollMetrics.distance * index / (data.TEAMS.length - 1));
-    window.scrollTo({ top: destination, behavior: reducedMotion ? 'auto' : 'smooth' });
-  }
-}));
-
-if (window.innerWidth <= 900 && teamTrack) {
-  const panelObserver = new IntersectionObserver((entries) => {
-    const visible = entries.filter((entry) => entry.isIntersecting).sort((a, b) => b.intersectionRatio - a.intersectionRatio)[0];
-    if (!visible) return;
-    const index = data.TEAMS.findIndex((team) => team.id === visible.target.dataset.teamPanel);
-    if (index >= 0) setTeamIndex(index);
-  }, { root: teamTrack, threshold: [0.3, 0.55, 0.75] });
-  teamTrack.querySelectorAll('[data-team-panel]').forEach((panel) => panelObserver.observe(panel));
-}
-
-attachPhotoFallbacks();
-requestTeamScrollUpdate();
+window.addEventListener('load', () => {
+  document.body.classList.add('page-ready');
+  observeReveals();
+});

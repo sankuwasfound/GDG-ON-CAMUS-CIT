@@ -108,7 +108,7 @@ export default {
         "Brand Motion",
         "Community Media"
       ],
-      "accent": "purple",
+      "accent": "pink",
       "iconKey": "palette"
     }
   ],

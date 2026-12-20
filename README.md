@@ -1,41 +1,47 @@
-# GDGoC CIT Website
+# GDGoC CIT — Neo-Brutalist Website
 
-A static, front-end website for Google Developer Groups on Campus — Cambridge Institute of Technology.
+A local development build of the Google Developer Groups on Campus website for Cambridge Institute of Technology, Bengaluru.
 
 ## Run locally
 
-1. Extract the ZIP.
-2. Open the extracted project folder in PowerShell or VS Code.
-3. Run:
+1. Extract this ZIP.
+2. Open the extracted **GDG-ON-CAMUS-CIT** folder in VS Code.
+3. Open a terminal in that folder.
+4. Run:
 
 ```powershell
 npm run dev
 ```
 
-4. Open the local URL shown in the terminal (normally `http://localhost:4173`).
+5. Open **http://localhost:4173** in your browser.
 
-No `npm install` step is required; the project uses Node.js built-ins only. Make sure the terminal is in the same folder as `package.json` before running the command.
+Use Node.js 18 or later. No `npm install` is required; the project uses Node.js built-ins only.
 
-## Production build
+## Build the static site
 
-```bash
+```powershell
 npm run build
 ```
 
-The static output is generated in `dist/`. Deploy the contents of that folder to any static hosting provider.
+The static site is written to `dist/`. To preview the built output locally:
 
-## Current design details
+```powershell
+npm run preview
+```
 
-- Original supplied GDG CIT logo, wordmark and favicon assets.
-- Patterned GDG CIT wordmark loader based on the supplied reference; the full wordmark is enlarged, the loader slides up from the bottom, holds for about 2.2 seconds, then slides away to reveal the homepage. Includes a first-paint cover, reduced-motion support and a four-second failsafe.
-- Main hero preview uses the requested #f8d8d8 background and has no decorative symbol overlay. The same low-opacity coding-symbol artwork remains on the team and footer backgrounds.
-- DevFest poster cube artwork featured in the home hero, with gentle floating motion and pointer-responsive tilt.
-- Five colour-coded horizontal team panels with complete, readable leadership cards.
-- Distinct section colours from the hero through the footer.
-- Full team and event detail views, people directory, leadership, event archive, partner links, FAQ and email-based contact form.
-- Responsive mobile layout and swipeable team panels.
+## What's in this redesign
 
-All site content and interactions are client-side. There is no backend or database.
+- **Neo-Brutalist Halftone design system:** light-first colour palette, dotted section backgrounds, bold Syne headings, thick ink borders and offset shadows; includes a Light/Dark toggle.
+- **Animated intro:** keeps the supplied GDG CIT loading animation, logo, progress sequence and curtain reveal.
+- **Banner #4:** two continuous marquee rows moving in opposite directions, with GDG-colour pills and outlined domain messages.
+- **Five-domain Bento Grid:** asymmetrical 7·5 / 4·4·4 layout, Tall Left alternative, switchable Web sticker, expandable focus tags and links into each real team roster.
+- **Four organizer ID badges:** Kushal Gowder K, Sankarshan V Sastry, Fawaz Hussain and Shreya Upadhyay; real profile photos and social links, staggered/2×2 layouts, 3D tilt, glare and flip backs.
+- **Faculty Advisor VIP pass** and mini ID-style cards for the people directory.
+- **Existing site content:** five team rosters, member filters/search, six event cards and detail views, partners, FAQs, contact-to-Gmail form, social links and footer.
+- **Responsive layout:** desktop, tablet and mobile breakpoints.
 
+The source data and public assets are included. The website is frontend-only; the contact form opens a pre-filled Gmail draft and does not store submissions.
 
-The startup screen uses a black background, a larger transparent GDG CIT wordmark, eighteen individually placed coding symbols from the supplied elements sheet, arranged around the perimeter with the centre kept clear, and a solid-white progress bar. It holds for about 2.3 seconds, then splits open from the centre to reveal the homepage (about 3 seconds overall).
+## Local-only copy
+
+This ZIP is for local testing. It contains no Git history or remote repository configuration. Running it locally does not publish or deploy the website.
