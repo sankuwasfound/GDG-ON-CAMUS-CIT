@@ -312,6 +312,60 @@
       filter: drop-shadow(3px 3px 0px var(--sticker-shadow));
     }
 
+    .intro-featured-sticker {
+      position: absolute;
+      z-index: 9;
+      pointer-events: none;
+      display: grid;
+      place-items: center;
+      opacity: 0;
+      animation: featured-sticker-enter 0.62s cubic-bezier(0.2, 0.8, 0.2, 1) forwards;
+      filter: drop-shadow(3px 4px 0 rgba(32, 33, 36, 0.18));
+    }
+    .featured-sticker-float {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      animation: float-bob 4.8s ease-in-out infinite alternate;
+    }
+    .intro-featured-sticker svg {
+      display: block;
+      max-width: 100%;
+      max-height: 100%;
+    }
+    .intro-featured-sticker.brackets {
+      top: 25%;
+      left: clamp(22px, 9vw, 150px);
+      width: 64px;
+      height: 58px;
+      animation-delay: 0.98s;
+    }
+    .intro-featured-sticker.arrow {
+      top: 26%;
+      right: clamp(22px, 10vw, 160px);
+      width: 74px;
+      height: 46px;
+      animation-delay: 1.12s;
+    }
+    .intro-featured-sticker.braces {
+      bottom: 20%;
+      left: clamp(28px, 13vw, 190px);
+      width: 68px;
+      height: 62px;
+      animation-delay: 1.26s;
+    }
+    .intro-featured-sticker.cloud {
+      bottom: 21%;
+      right: clamp(24px, 13vw, 190px);
+      width: 82px;
+      height: 38px;
+      animation-delay: 1.4s;
+    }
+    @keyframes featured-sticker-enter {
+      from { opacity: 0; transform: translateY(18px) scale(0.62) rotate(-9deg); }
+      to { opacity: 1; transform: translateY(0) scale(1) rotate(0deg); }
+    }
+
     /* =========================================================
        CORNER TELEMETRY & HUD RETICLES
        ========================================================= */
@@ -770,12 +824,63 @@
 
     /* Responsive adjustments */
     @media (max-width: 640px) {
-      .emblem-slot { width: 76px; height: 56px; }
-      .wordmark-inner { padding-left: 12px; }
+      .logo-lockup {
+        flex-direction: column;
+        gap: 4px;
+        padding: 10px 8px 12px;
+      }
+      .emblem-slot { width: 68px; height: 50px; }
+      .wordmark-mask {
+        max-width: calc(100vw - 28px);
+        justify-content: center;
+      }
+      .wordmark-inner {
+        max-width: calc(100vw - 28px);
+        padding-left: 0;
+        align-items: center;
+      }
+      .wordmark-line1 {
+        font-size: clamp(1.05rem, 5.2vw, 1.32rem);
+        line-height: 1.12;
+        text-align: center;
+        white-space: nowrap;
+        letter-spacing: -0.035em;
+      }
+      .wordmark-line2 {
+        font-size: clamp(0.72rem, 3.3vw, 0.86rem);
+        text-align: center;
+        white-space: nowrap;
+      }
+      .loader-console { margin-top: 20px; }
       .telemetry { font-size: 9px; }
       .telemetry-tl, .telemetry-tr { top: 38px; }
       .telemetry-bl, .telemetry-br { display: none; }
       #studio-hud { bottom: 34px; padding: 6px 8px; }
+
+      .intro-featured-sticker.brackets {
+        top: 20%;
+        left: 18px;
+        width: 42px;
+        height: 38px;
+      }
+      .intro-featured-sticker.arrow {
+        top: 21%;
+        right: 18px;
+        width: 50px;
+        height: 32px;
+      }
+      .intro-featured-sticker.braces {
+        bottom: 18%;
+        left: 18px;
+        width: 46px;
+        height: 42px;
+      }
+      .intro-featured-sticker.cloud {
+        bottom: 19%;
+        right: 18px;
+        width: 58px;
+        height: 28px;
+      }
     }
   </style>
 </head>
@@ -819,6 +924,38 @@
     <div class="sticker-layer" id="layer-1" aria-hidden="true"></div>
     <div class="sticker-layer" id="layer-2" aria-hidden="true"></div>
     <div class="sticker-layer" id="layer-3" aria-hidden="true"></div>
+
+    <!-- Four featured accents from the original Gemini sticker set -->
+    <div class="intro-featured-sticker brackets" aria-hidden="true">
+      <div class="featured-sticker-float">
+        <svg width="64" height="58" viewBox="0 0 80 72" fill="none">
+          <path d="M28 8 H10 V64 H28 V54 H20 V18 H28 Z" fill="#FCE081" stroke="var(--sticker-dark-stroke)" stroke-width="3.2" stroke-linejoin="round"/>
+          <path d="M52 8 H70 V64 H52 V54 H60 V18 H52 Z" fill="#FCE081" stroke="var(--sticker-dark-stroke)" stroke-width="3.2" stroke-linejoin="round"/>
+        </svg>
+      </div>
+    </div>
+    <div class="intro-featured-sticker arrow" aria-hidden="true">
+      <div class="featured-sticker-float">
+        <svg width="74" height="46" viewBox="0 0 92 56" fill="none">
+          <path d="M6 20 H54 V6 L86 28 L54 50 V36 H6 Z" fill="#FF2E2E" stroke="var(--sticker-dark-stroke)" stroke-width="3.2" stroke-linejoin="round"/>
+        </svg>
+      </div>
+    </div>
+    <div class="intro-featured-sticker braces" aria-hidden="true">
+      <div class="featured-sticker-float">
+        <svg width="68" height="62" viewBox="0 0 84 76" fill="none">
+          <path d="M32 8 H22 C16 8 14 14 14 20 V29 C14 33 11 36 7 38 C11 40 14 43 14 47 V56 C14 62 16 68 22 68 H32 V58 H25 C23 58 22 56 22 52 V45 C22 41 20 39 17 38 C20 37 22 35 22 31 V24 C22 20 23 18 25 18 H32 Z" fill="#B4F0AF" stroke="var(--sticker-dark-stroke)" stroke-width="3.2" stroke-linejoin="round"/>
+          <path d="M52 8 H62 C68 8 70 14 70 20 V29 C70 33 73 36 77 38 C73 40 70 43 70 47 V56 C70 62 68 68 62 68 H52 V58 H59 C61 58 62 56 62 52 V45 C62 41 64 39 67 38 C64 37 62 35 62 31 V24 C62 20 61 18 59 18 H52 Z" fill="#B4F0AF" stroke="var(--sticker-dark-stroke)" stroke-width="3.2" stroke-linejoin="round"/>
+        </svg>
+      </div>
+    </div>
+    <div class="intro-featured-sticker cloud" aria-hidden="true">
+      <div class="featured-sticker-float">
+        <svg width="82" height="38" viewBox="0 0 96 44" fill="none">
+          <path d="M22 36 C12 36 6 30 6 22 C6 14 12 8 22 8 C27 8 31 10 34 13 C38 9 43 7 48 7 C53 7 58 9 62 13 C65 10 69 8 74 8 C84 8 90 14 90 22 C90 30 84 36 74 36 C69 36 65 34 62 31 C58 35 53 37 48 37 C43 37 38 35 34 31 C31 34 27 36 22 36 Z" fill="#FFB6C8" stroke="var(--sticker-dark-stroke)" stroke-width="3"/>
+        </svg>
+      </div>
+    </div>
 
     <!-- Canvas for particles, speed lines & click-to-burst shockwaves -->
     <canvas id="fx-canvas"></canvas>
@@ -1371,7 +1508,10 @@
         // BEAT 4 (3.7s – 5.2s): Full Wordmark Kinetic Slide Reveal + Progress Bar
         const showFullWordmark = state.logoMode === 'full';
         const b4 = clamp01((t - 3.5) / 0.7);
-        const fullW = Math.min(wordmarkInner.scrollWidth + 8, window.innerWidth * 0.74);
+        const maxWordmarkWidth = window.innerWidth <= 640
+          ? window.innerWidth - 28
+          : window.innerWidth * 0.74;
+        const fullW = Math.min(wordmarkInner.scrollWidth + 8, maxWordmarkWidth);
 
         if (showFullWordmark) {
           wordmarkMask.style.width = `${easeOutCubic(b4) * fullW}px`;
