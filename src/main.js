@@ -562,6 +562,13 @@ document.querySelectorAll('[data-filter-team]').forEach((link) => {
   });
 });
 
+const siteHeader = document.querySelector('.site-header');
+const updateHeaderOnScroll = () => {
+  siteHeader?.classList.toggle('is-scrolled', window.scrollY > 36);
+};
+window.addEventListener('scroll', updateHeaderOnScroll, { passive: true });
+updateHeaderOnScroll();
+
 const menuToggle = document.querySelector('.menu-toggle');
 const nav = document.querySelector('.main-nav');
 menuToggle?.addEventListener('click', () => {
