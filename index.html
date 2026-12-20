@@ -3,7 +3,17 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="theme-color" content="#080808" />
+    <script>
+      if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
+      const initialNavigation = performance.getEntriesByType('navigation')[0];
+      if (initialNavigation && initialNavigation.type === 'reload') {
+        window.addEventListener('pageshow', () => {
+          if (location.hash) history.replaceState(null, document.title, location.pathname + location.search);
+          window.scrollTo(0, 0);
+        }, { once: true });
+      }
+    </script>
+    <meta name="theme-color" content="#FDF8EE" />
     <meta name="description" content="Meet the people, teams and ideas shaping Google Developer Groups on Campus at Cambridge Institute of Technology, Bengaluru." />
     <meta property="og:title" content="GDG on Campus · Cambridge Institute of Technology" />
     <meta property="og:description" content="A campus community to learn, build, connect and grow through technology." />
@@ -17,6 +27,35 @@
     <title>GDG on Campus · Cambridge Institute of Technology</title>
   </head>
   <body>
+    <div class="gdg-ambient" aria-hidden="true">
+      <span class="gdg-drop gdg-drop--blue-ring"><span class="gdg-shape gdg-shape--blue-ring"></span></span>
+      <span class="gdg-drop gdg-drop--red-tile"><span class="gdg-shape gdg-shape--red-tile"></span></span>
+      <span class="gdg-drop gdg-drop--yellow-star">
+        <svg class="gdg-shape gdg-shape--yellow-star" viewBox="0 0 120 120" focusable="false" aria-hidden="true">
+          <path d="M60 5 73 39 109 24 94 59 117 82 79 84 60 116 43 83 5 89 27 59 8 30 47 39Z" fill="#FBBC04" stroke="#202124" stroke-width="4" stroke-linejoin="round"/>
+        </svg>
+      </span>
+      <span class="gdg-drop gdg-drop--green-blob"><span class="gdg-shape gdg-shape--green-blob"></span></span>
+      <span class="gdg-drop gdg-drop--pink-loops">
+        <svg class="gdg-shape gdg-shape--pink-loops" viewBox="0 0 132 112" focusable="false" aria-hidden="true">
+          <path d="M12 58c0-25 19-45 43-45 20 0 33 14 33 33 0 17-12 29-28 29-13 0-22-9-22-21 0-9 7-16 16-16" fill="none" stroke="#FF64A2" stroke-width="13" stroke-linecap="round"/>
+          <path d="M70 67c0-24 18-42 39-42 9 0 15 6 15 15 0 10-8 17-18 17" fill="none" stroke="#FF64A2" stroke-width="13" stroke-linecap="round"/>
+        </svg>
+      </span>
+      <span class="gdg-drop gdg-drop--blue-plus">
+        <svg class="gdg-shape gdg-shape--blue-plus" viewBox="0 0 90 90" focusable="false" aria-hidden="true">
+          <path d="M45 10v70M10 45h70" fill="none" stroke="#4285F4" stroke-width="15" stroke-linecap="round"/>
+        </svg>
+      </span>
+      <span class="gdg-drop gdg-drop--dot-cluster">
+        <span class="gdg-shape gdg-shape--dot-cluster"><i></i><i></i><i></i><i></i></span>
+      </span>
+      <span class="gdg-drop gdg-drop--red-wave">
+        <svg class="gdg-shape gdg-shape--red-wave" viewBox="0 0 150 86" focusable="false" aria-hidden="true">
+          <path d="M6 54c18-48 35-48 51 0s34 48 51 0 25-48 36-20" fill="none" stroke="#EA4335" stroke-width="13" stroke-linecap="round"/>
+        </svg>
+      </span>
+    </div>
     <iframe
       id="gdg-intro-frame"
       src="/loading-screen.html"
@@ -27,5 +66,67 @@
     <div id="app"></div>
     <script type="module" src="/src/splash.js"></script>
     <script type="module" src="/src/main.js"></script>
-  </body>
+  
+    
+
+  
+
+
+
+<script>
+(() => {
+  const layer = document.querySelector('.gdg-ambient');
+  const app = document.getElementById('app');
+  if (!layer || !app || layer.dataset.ambientReady) return;
+  layer.dataset.ambientReady = '1';
+
+  const originals = Array.from(layer.children);
+  const total = 150;
+
+  for (let i = originals.length; i < total; i++) {
+    const node = originals[(i - originals.length) % originals.length].cloneNode(true);
+    layer.appendChild(node);
+  }
+
+  Array.from(layer.children).forEach((node, i) => {
+    const duration = 155 + ((i * 13) % 56);
+    node.style.setProperty('--left', (2 + ((i * 37 + 11) % 94)) + '%');
+    node.style.setProperty('--fall-duration', duration + 's');
+    node.style.setProperty('--fall-delay', (-((i * 4.2) % duration)) + 's');
+    node.style.setProperty('--drift', ((i % 2 ? -1 : 1) * (16 + (i * 11) % 25)) + 'px');
+    node.style.setProperty('--turn', ((i % 2 ? -1 : 1) * (55 + (i * 17) % 95)) + 'deg');
+    node.style.setProperty('--float-delay', (-((i * 1.35) % 8.5)) + 's');
+  });
+
+  let lastHeight = 0;
+  let frame = 0;
+  const syncPageHeight = () => {
+    cancelAnimationFrame(frame);
+    frame = requestAnimationFrame(() => {
+      const height = Math.ceil(Math.max(
+        app.getBoundingClientRect().height,
+        window.innerHeight
+      ));
+      if (Math.abs(height - lastHeight) < 2) return;
+      lastHeight = height;
+      layer.style.height = height + 'px';
+      layer.style.setProperty('--gdg-page-height', height + 'px');
+    });
+  };
+
+  syncPageHeight();
+  if ('ResizeObserver' in window) {
+    const observer = new ResizeObserver(syncPageHeight);
+    observer.observe(app);
+  }
+  if ('MutationObserver' in window) {
+    const observer = new MutationObserver(syncPageHeight);
+    observer.observe(app, { childList: true, subtree: true });
+  }
+  window.addEventListener('resize', syncPageHeight, { passive: true });
+  window.addEventListener('load', syncPageHeight, { once: true });
+})();
+</script>
+
+</body>
 </html>
