@@ -1,52 +1,29 @@
-const splash = document.getElementById('intro-splash');
+const introFrame = document.getElementById('gdg-intro-frame');
+let fallbackTimer;
+let released = false;
 
-if (splash) {
+function releaseIntro() {
+  if (released) return;
+  released = true;
+  if (fallbackTimer !== undefined) window.clearTimeout(fallbackTimer);
+  window.removeEventListener('message', handleIntroMessage);
+  introFrame?.remove();
+  document.documentElement.classList.remove('splash-pending');
+  document.body.classList.remove('splash-active');
+}
+
+function handleIntroMessage(event) {
+  if (!introFrame || event.source !== introFrame.contentWindow) return;
+  if (event.origin !== window.location.origin) return;
+  if (event.data?.type !== 'gdg-cit-intro-complete') return;
+  releaseIntro();
+}
+
+if (introFrame) {
   document.body.classList.add('splash-active');
-
-  const releaseFirstPaintCurtain = () => {
-    document.documentElement.classList.remove('splash-pending');
-  };
-
-  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const loaderHold = reduceMotion ? 120 : 2300;
-  const shutterDuration = reduceMotion ? 20 : 700;
-  let pageReady = document.readyState !== 'loading';
-  let minimumTimePassed = false;
-  let exiting = false;
-  let dismissed = false;
-  let exitTimer;
-  let fallbackTimer;
-
-  const dismissImmediately = () => {
-    if (dismissed) return;
-    dismissed = true;
-    window.clearTimeout(exitTimer);
-    window.clearTimeout(fallbackTimer);
-    releaseFirstPaintCurtain();
-    splash.style.display = 'none';
-    splash.setAttribute('aria-hidden', 'true');
-    document.body.classList.remove('splash-active');
-  };
-
-  const beginExit = () => {
-    if (exiting || dismissed || !pageReady || !minimumTimePassed) return;
-    exiting = true;
-    // Reveal the page underneath just as the two black shutters part at centre.
-    releaseFirstPaintCurtain();
-    splash.classList.add('is-leaving');
-    exitTimer = window.setTimeout(dismissImmediately, shutterDuration);
-  };
-
-  document.addEventListener('DOMContentLoaded', () => {
-    pageReady = true;
-    beginExit();
-  }, { once: true });
-
-  window.setTimeout(() => {
-    minimumTimePassed = true;
-    beginExit();
-  }, loaderHold);
-
-  // Safety net for stalled scripts or an unusually slow page initialisation.
-  fallbackTimer = window.setTimeout(dismissImmediately, 4000);
+  window.addEventListener('message', handleIntroMessage);
+  introFrame.addEventListener('error', releaseIntro, { once: true });
+  fallbackTimer = window.setTimeout(releaseIntro, 12000);
+} else {
+  document.documentElement.classList.remove('splash-pending');
 }

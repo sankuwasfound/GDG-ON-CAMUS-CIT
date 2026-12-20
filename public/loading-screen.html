@@ -1,0 +1,1523 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="navy">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GDG CIT — Loading</title>
+  <!-- Google Fonts: Plus Jakarta Sans, Space Grotesk, JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet" />
+
+  <style>
+    /* =========================================================
+       CSS DESIGN TOKENS & THEME PRESETS
+       ========================================================= */
+    :root {
+      --g-red: #EA4335;
+      --g-blue: #4285F4;
+      --g-green: #34A853;
+      --g-yellow: #FBBC04;
+
+      --s-red: #FF2E2E;
+      --s-blue: #1D78F2;
+      --s-green: #0FA958;
+      --s-mint: #B4F0AF;
+      --s-butter: #FCE081;
+      --s-pink: #FF4F96;
+      --s-blush: #FFB6C8;
+      --s-orange: #FF9E00;
+      --s-cyan: #00C2FF;
+      --s-sky: #7CE0F9;
+
+      /* Default: Obsidian Navy */
+      --bg-color: #0A0D13;
+      --grid-dot: rgba(108, 138, 195, 0.22);
+      --grid-line: rgba(23, 33, 51, 0.55);
+      --vignette: radial-gradient(circle at 50% 50%, rgba(16, 24, 40, 0) 35%, rgba(4, 6, 10, 0.85) 100%);
+      --logo-title: #FFFFFF;
+      --logo-subtitle: #B6C0D2;
+      --logo-stroke: #111318;
+      --logo-rim: rgba(245, 247, 250, 0.28);
+      --sticker-outline: #E2E8F0;
+      --sticker-dark-stroke: #121418;
+      --sticker-shadow: #05070B;
+      --hud-bg: rgba(14, 19, 28, 0.78);
+      --hud-border: rgba(255, 255, 255, 0.14);
+      --hud-text: #F1F5F9;
+      --hud-muted: #94A3B8;
+      --hud-active-bg: rgba(255, 255, 255, 0.14);
+      --ticker-bg: rgba(15, 23, 42, 0.55);
+      --ticker-text: rgba(226, 232, 240, 0.62);
+      --ticker-border: rgba(255, 255, 255, 0.08);
+      --progress-bg: rgba(15, 23, 42, 0.85);
+      --progress-border: #F5F7FA;
+      --progress-shadow: #000000;
+      --telemetry: rgba(182, 192, 210, 0.52);
+    }
+
+    html[data-theme="slate"] {
+      --bg-color: #545454;
+      --grid-dot: rgba(255, 255, 255, 0.16);
+      --grid-line: rgba(30, 30, 30, 0.24);
+      --vignette: radial-gradient(circle at 50% 45%, rgba(255, 255, 255, 0.08) 0%, rgba(28, 28, 28, 0.55) 100%);
+      --logo-title: #FFFFFF;
+      --logo-subtitle: #E5E7EB;
+      --logo-stroke: #141414;
+      --logo-rim: rgba(255, 255, 255, 0.22);
+      --sticker-outline: #F3F4F6;
+      --sticker-dark-stroke: #121212;
+      --sticker-shadow: #1E1E1E;
+      --hud-bg: rgba(36, 36, 36, 0.82);
+      --hud-border: rgba(255, 255, 255, 0.22);
+      --hud-text: #FFFFFF;
+      --hud-muted: #D1D5DB;
+      --hud-active-bg: rgba(255, 255, 255, 0.18);
+      --ticker-bg: rgba(36, 36, 36, 0.45);
+      --ticker-text: rgba(255, 255, 255, 0.68);
+      --ticker-border: rgba(255, 255, 255, 0.14);
+      --progress-bg: rgba(32, 32, 32, 0.85);
+      --progress-border: #121212;
+      --progress-shadow: #121212;
+      --telemetry: rgba(255, 255, 255, 0.62);
+    }
+
+    html[data-theme="light"] {
+      --bg-color: #F8F9FA;
+      --grid-dot: #CBD5E1;
+      --grid-line: rgba(203, 213, 225, 0.45);
+      --vignette: radial-gradient(circle at 50% 50%, rgba(255, 255, 255, 0) 45%, rgba(203, 213, 225, 0.5) 100%);
+      --logo-title: #181A1F;
+      --logo-subtitle: #5F6368;
+      --logo-stroke: #1E1E1E;
+      --logo-rim: rgba(0, 0, 0, 0);
+      --sticker-outline: #1E1E1E;
+      --sticker-dark-stroke: #1E1E1E;
+      --sticker-shadow: #1E1E1E;
+      --hud-bg: rgba(255, 255, 255, 0.86);
+      --hud-border: rgba(30, 30, 30, 0.14);
+      --hud-text: #181A1F;
+      --hud-muted: #5F6368;
+      --hud-active-bg: rgba(30, 30, 30, 0.08);
+      --ticker-bg: rgba(255, 255, 255, 0.72);
+      --ticker-text: rgba(24, 26, 31, 0.62);
+      --ticker-border: rgba(30, 30, 30, 0.1);
+      --progress-bg: #FFFFFF;
+      --progress-border: #1E1E1E;
+      --progress-shadow: #1E1E1E;
+      --telemetry: rgba(24, 26, 31, 0.52);
+    }
+
+    * {
+      box-sizing: border-box;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+      background-color: transparent;
+      color: var(--logo-title);
+      transition: background-color 0.35s ease, color 0.35s ease;
+    }
+
+    /* =========================================================
+       STAGE & BACKGROUND TEXTURE
+       ========================================================= */
+    #splash-stage {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      overflow: hidden;
+      background-color: var(--bg-color);
+      transition: opacity 0.18s ease, background-color 0.35s ease;
+      perspective: 1100px;
+      cursor: crosshair;
+      z-index: 20;
+    }
+
+    .bg-grid-dots {
+      position: absolute;
+      inset: 0;
+      background-image:
+        radial-gradient(var(--grid-dot) 1.5px, transparent 1.5px);
+      background-size: 28px 28px;
+      background-position: center;
+      pointer-events: none;
+      z-index: 1;
+      transition: opacity 0.4s ease;
+    }
+
+    .bg-grid-lines {
+      position: absolute;
+      inset: 0;
+      background-image:
+        linear-gradient(to right, var(--grid-line) 1px, transparent 1px),
+        linear-gradient(to bottom, var(--grid-line) 1px, transparent 1px);
+      background-size: 112px 112px;
+      opacity: 0.32;
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    .bg-vignette {
+      position: absolute;
+      inset: 0;
+      background: var(--vignette);
+      pointer-events: none;
+      z-index: 2;
+    }
+
+    #fx-canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 15;
+    }
+
+    /* =========================================================
+       BEAT 1: KINETIC COLOR BAND WHIPS
+       ========================================================= */
+    .color-bands {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 14px;
+      pointer-events: none;
+      z-index: 6;
+      opacity: 0;
+    }
+
+    .energy-band {
+      height: 14px;
+      border-radius: 999px;
+      width: 68vw;
+      max-width: 900px;
+      transform: translateX(-130vw) scaleX(1.3);
+      will-change: transform, opacity;
+      filter: drop-shadow(0 0 18px currentColor);
+    }
+
+    .energy-band.b-blue   { background: var(--g-blue);   color: var(--g-blue);   align-self: flex-start; margin-left: 8vw; }
+    .energy-band.b-red    { background: var(--g-red);    color: var(--g-red);    align-self: flex-end;   margin-right: 8vw; transform: translateX(130vw) scaleX(1.3); }
+    .energy-band.b-yellow { background: var(--g-yellow); color: var(--g-yellow); align-self: flex-start; margin-left: 12vw; }
+    .energy-band.b-green  { background: var(--g-green);  color: var(--g-green);  align-self: flex-end;   margin-right: 12vw; transform: translateX(130vw) scaleX(1.3); }
+
+    /* =========================================================
+       KINETIC EDGE TICKER RIBBONS
+       ========================================================= */
+    .ticker-ribbon {
+      position: absolute;
+      left: 0;
+      right: 0;
+      height: 30px;
+      background: var(--ticker-bg);
+      border-top: 1px solid var(--ticker-border);
+      border-bottom: 1px solid var(--ticker-border);
+      backdrop-filter: blur(6px);
+      display: flex;
+      align-items: center;
+      overflow: hidden;
+      z-index: 18;
+      pointer-events: none;
+      transition: opacity 0.35s ease, transform 0.35s ease;
+    }
+    .ticker-top { top: 0; }
+    .ticker-bottom { bottom: 0; }
+    .ticker-ribbon.hidden-ticker { opacity: 0; transform: translateY(-100%); }
+    .ticker-bottom.hidden-ticker { transform: translateY(100%); }
+
+    .ticker-track {
+      display: flex;
+      white-space: nowrap;
+      will-change: transform;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.14em;
+      color: var(--ticker-text);
+      animation: ticker-scroll 28s linear infinite;
+    }
+    .ticker-bottom .ticker-track {
+      animation: ticker-scroll-reverse 32s linear infinite;
+    }
+    .ticker-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 14px;
+      padding: 0 18px;
+    }
+    .ticker-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      display: inline-block;
+    }
+
+    @keyframes ticker-scroll {
+      0% { transform: translateX(0); }
+      100% { transform: translateX(-50%); }
+    }
+    @keyframes ticker-scroll-reverse {
+      0% { transform: translateX(-50%); }
+      100% { transform: translateX(0); }
+    }
+
+    /* =========================================================
+       STICKER LAYERS (3 DEPTH TIERS)
+       ========================================================= */
+    .sticker-layer {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      will-change: transform;
+    }
+    #layer-1 { z-index: 3; opacity: 0.22; }
+    #layer-2 { z-index: 5; opacity: 0.9; }
+    #layer-3 { z-index: 8; opacity: 1; }
+
+    .sticker-node {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      transform: translate(-50%, -50%) scale(0);
+      will-change: transform, opacity;
+      transform-origin: center center;
+    }
+
+    .sticker-float {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      animation: float-bob var(--dur, 4.5s) ease-in-out infinite alternate;
+      animation-delay: var(--delay, 0s);
+    }
+
+    @keyframes float-bob {
+      0% { transform: translateY(-7px) rotate(calc(var(--rot, 0deg) - 4deg)); }
+      100% { transform: translateY(7px) rotate(calc(var(--rot, 0deg) + 4deg)); }
+    }
+
+    .neo-shadow {
+      filter: drop-shadow(3px 3px 0px var(--sticker-shadow));
+    }
+
+    /* =========================================================
+       CORNER TELEMETRY & HUD RETICLES
+       ========================================================= */
+    .telemetry {
+      position: absolute;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      color: var(--telemetry);
+      pointer-events: none;
+      z-index: 12;
+      transition: opacity 0.3s ease;
+    }
+    .telemetry-tl { top: 44px; left: 22px; }
+    .telemetry-tr { top: 44px; right: 22px; text-align: right; }
+    .telemetry-bl { bottom: 44px; left: 22px; }
+    .telemetry-br { bottom: 44px; right: 22px; text-align: right; }
+
+    /* =========================================================
+       CENTER HERO LOCKUP (INTACT < > + WORDMARK)
+       ========================================================= */
+    .hero-center-wrap {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      z-index: 10;
+      pointer-events: none;
+      padding: 24px;
+    }
+
+    .hero-card {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      transform-style: preserve-3d;
+      will-change: transform;
+    }
+
+    /* Side-by-side flashing color aura bands behind emblem */
+    .aura-bands {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      width: 340px;
+      height: 150px;
+      transform: translate(-50%, -50%) scaleX(0.2);
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      opacity: 0;
+      filter: blur(26px);
+      pointer-events: none;
+      z-index: -2;
+      border-radius: 999px;
+      will-change: transform, opacity;
+    }
+    .aura-pill {
+      border-radius: 999px;
+      height: 100%;
+    }
+    .aura-pill.a1 { background: var(--g-blue); }
+    .aura-pill.a2 { background: var(--g-red); }
+    .aura-pill.a3 { background: var(--g-yellow); }
+    .aura-pill.a4 { background: var(--g-green); }
+
+    /* Thin rotating HUD reticle rings behind emblem */
+    .hud-rings {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      width: 240px;
+      height: 240px;
+      transform: translate(-50%, -50%) scale(0.5);
+      opacity: 0;
+      pointer-events: none;
+      z-index: -1;
+      will-change: transform, opacity;
+    }
+    .ring-spin-cw {
+      transform-origin: center;
+      animation: spin-cw 14s linear infinite;
+    }
+    .ring-spin-ccw {
+      transform-origin: center;
+      animation: spin-ccw 20s linear infinite;
+    }
+    @keyframes spin-cw { to { transform: rotate(360deg); } }
+    @keyframes spin-ccw { to { transform: rotate(-360deg); } }
+
+    /* Lockup Row: Emblem + Wordmark */
+    .logo-lockup {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0px;
+      will-change: transform;
+      padding: 16px 24px;
+    }
+
+    .emblem-slot {
+      width: 112px;
+      height: 82px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      transform: scale(0) rotate(-14deg);
+      opacity: 0;
+      will-change: transform, opacity;
+      filter: drop-shadow(0 8px 24px rgba(0,0,0,0.28));
+    }
+
+    .emblem-slot img.custom-uploaded {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+    }
+
+    .wordmark-mask {
+      overflow: hidden;
+      width: 0;
+      opacity: 0;
+      will-change: width, opacity;
+      display: flex;
+      align-items: center;
+    }
+
+    .wordmark-inner {
+      padding-left: 20px;
+      white-space: nowrap;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      line-height: 1.08;
+    }
+
+    .wordmark-line1 {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: clamp(1.5rem, 3.3vw, 2.55rem);
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      color: var(--logo-title);
+      transition: color 0.3s ease;
+    }
+
+    .wordmark-line2 {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: clamp(0.9rem, 1.85vw, 1.38rem);
+      font-weight: 500;
+      letter-spacing: -0.01em;
+      color: var(--logo-subtitle);
+      margin-top: 4px;
+      transition: color 0.3s ease;
+    }
+
+    .wordmark-custom-img {
+      max-height: 86px;
+      width: auto;
+      object-fit: contain;
+      display: block;
+    }
+
+    /* Quick Loop mode breathing animation */
+    .quick-loop-active .emblem-slot {
+      animation: quick-breathe 2.2s ease-in-out infinite;
+    }
+    @keyframes quick-breathe {
+      0%, 100% { transform: scale(1) translateY(0px); }
+      50% { transform: scale(1.07) translateY(-5px); }
+    }
+
+    /* =========================================================
+       NEO-BRUTALIST PROGRESS BAR
+       ========================================================= */
+    .loader-console {
+      margin-top: 28px;
+      width: min(440px, 86vw);
+      display: flex;
+      flex-direction: column;      gap: 10px;
+      opacity: 0;
+      transform: translateY(16px);
+      will-change: opacity, transform;
+    }
+
+    .loader-track {
+      position: relative;
+      width: 100%;
+      height: 18px;
+      background: var(--progress-bg);
+      border: 2.5px solid var(--progress-border);
+      border-radius: 999px;
+      box-shadow: 4px 4px 0px var(--progress-shadow);
+      overflow: hidden;
+    }
+
+    .loader-fill {
+      position: relative;
+      height: 100%;
+      width: 0%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, var(--g-blue), var(--g-red), var(--g-yellow), var(--g-green));
+      background-size: 200% 100%;
+      animation: gradient-slide 2.4s linear infinite;
+      transition: width 0.08s linear;
+    }
+
+    @keyframes gradient-slide {
+      0% { background-position: 0% 50%; }
+      100% { background-position: 200% 50%; }
+    }
+
+    .loader-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--logo-subtitle);
+    }
+
+    .loader-status {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .status-pulse {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--g-green);
+      box-shadow: 0 0 8px var(--g-green);
+      animation: pulse-dot 1s ease-in-out infinite alternate;
+    }
+    @keyframes pulse-dot {
+      from { opacity: 0.4; transform: scale(0.8); }
+      to { opacity: 1; transform: scale(1.2); }
+    }
+
+    .loader-pct {
+      font-weight: 700;
+      color: var(--logo-title);
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Impact Flash Overlay */
+    #impact-flash {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(120deg, rgba(66,133,244,0.22), rgba(234,67,53,0.22), rgba(251,188,4,0.22), rgba(52,168,83,0.22));
+      opacity: 0;
+      pointer-events: none;
+      z-index: 16;
+    }
+
+    /* =========================================================
+       SPLIT-CURTAIN SHUTTER TRANSITION & MOCK LANDING
+       ========================================================= */
+    .curtain {
+      position: fixed;
+      top: 0;
+      bottom: 0;
+      width: 50.2vw;
+      background: var(--bg-color);
+      z-index: 40;
+      pointer-events: none;
+      transform: translateX(0);
+      transition: transform 0.85s cubic-bezier(0.77, 0, 0.175, 1);
+      display: none;
+    }
+    .curtain-left {
+      left: 0;
+      border-right: 4px solid var(--g-blue);
+      box-shadow: inset -6px 0 0 var(--g-red);
+    }
+    .curtain-right {
+      right: 0;
+      border-left: 4px solid var(--g-green);
+      box-shadow: inset 6px 0 0 var(--g-yellow);
+    }
+    .curtain.open-left { transform: translateX(-105%); }
+    .curtain.open-right { transform: translateX(105%); }
+
+    #mock-landing {
+      position: fixed;
+      inset: 0;
+      z-index: 10;
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      background: #0F172A;
+      color: #F8FAFC;
+      padding: 24px;
+      text-align: center;
+      overflow-y: auto;
+    }
+    #mock-landing.visible {
+      display: flex;
+    }
+
+    /* =========================================================
+       FLOATING STUDIO HUD (BOTTOM CENTER)
+       ========================================================= */
+    #studio-hud {
+      position: fixed;
+      bottom: 38px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 60;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 10px;
+      background: var(--hud-bg);
+      border: 1px solid var(--hud-border);
+      border-radius: 999px;
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      box-shadow: 0 12px 36px rgba(0, 0, 0, 0.35);
+      transition: opacity 0.3s ease, transform 0.3s ease;
+      max-width: 96vw;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+    #studio-hud::-webkit-scrollbar { display: none; }
+    #studio-hud.hud-hidden {
+      opacity: 0;
+      transform: translateX(-50%) translateY(20px);
+      pointer-events: none;
+    }
+
+    .hud-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      height: 30px;
+      padding: 0 10px;
+      border-radius: 999px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--hud-text);
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background 0.18s ease, transform 0.12s ease, border-color 0.18s ease;
+    }
+    .hud-btn:hover { background: var(--hud-active-bg); }
+    .hud-btn:active { transform: scale(0.95); }
+    .hud-btn.active {
+      background: var(--hud-active-bg);
+      border-color: var(--hud-border);
+    }
+
+    .hud-divider {
+      width: 1px;
+      height: 18px;
+      background: var(--hud-border);
+      flex-shrink: 0;
+      margin: 0 2px;
+    }
+
+    .theme-dot {
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      border: 2px solid var(--hud-border);
+      cursor: pointer;
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+      flex-shrink: 0;
+    }
+    .theme-dot:hover { transform: scale(1.15); }
+    .theme-dot.active {
+      box-shadow: 0 0 0 2px var(--g-blue);
+      transform: scale(1.12);
+    }
+
+    #hud-restore-btn {
+      position: fixed;
+      bottom: 42px;
+      right: 20px;
+      z-index: 61;
+      display: none;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 14px;
+      border-radius: 999px;
+      background: var(--hud-bg);
+      border: 1px solid var(--hud-border);
+      color: var(--hud-text);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      font-weight: 600;
+      backdrop-filter: blur(12px);
+      cursor: pointer;
+    }
+
+    /* =========================================================
+       PNG SWAP DRAWER MODAL
+       ========================================================= */
+    #png-modal {
+      position: fixed;
+      inset: 0;
+      z-index: 80;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      background: rgba(5, 7, 12, 0.72);
+      backdrop-filter: blur(8px);
+      padding: 16px;
+    }
+    #png-modal.open { display: flex; }
+
+    .modal-card {
+      width: min(520px, 100%);
+      background: #111827;
+      color: #F8FAFC;
+      border: 1px solid rgba(255,255,255,0.14);
+      border-radius: 20px;
+      padding: 22px;
+      box-shadow: 0 24px 64px rgba(0,0,0,0.5);
+    }
+    .drop-slot {
+      border: 1.5px dashed rgba(148,163,184,0.45);
+      border-radius: 12px;
+      padding: 12px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      cursor: pointer;
+      transition: border-color 0.2s, background 0.2s;
+    }
+    .drop-slot:hover {
+      border-color: var(--g-blue);
+      background: rgba(66, 133, 244, 0.08);
+    }
+
+    /* Responsive adjustments */
+    @media (max-width: 640px) {
+      .emblem-slot { width: 76px; height: 56px; }
+      .wordmark-inner { padding-left: 12px; }
+      .telemetry { font-size: 9px; }
+      .telemetry-tl, .telemetry-tr { top: 38px; }
+      .telemetry-bl, .telemetry-br { display: none; }
+      #studio-hud { bottom: 34px; padding: 6px 8px; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Dual Split Curtains -->
+  <div id="curtain-left" class="curtain curtain-left"></div>
+  <div id="curtain-right" class="curtain curtain-right"></div>
+
+  <!-- =========================================================
+       MAIN INTERACTIVE SPLASH STAGE
+       ========================================================= -->
+  <main id="splash-stage" aria-label="GDG CIT Loading Screen">
+    <div class="bg-grid-dots"></div>
+    <div class="bg-grid-lines"></div>
+    <div class="bg-vignette"></div>
+
+    <!-- Kinetic Top & Bottom Marquees -->
+    <div id="ticker-top" class="ticker-ribbon ticker-top" aria-hidden="true">
+      <div class="ticker-track" id="ticker-top-track"></div>
+    </div>
+    <div id="ticker-bottom" class="ticker-ribbon ticker-bottom" aria-hidden="true">
+      <div class="ticker-track" id="ticker-bottom-track"></div>
+    </div>
+
+    <!-- Corner Terminal Telemetry -->
+    <div class="telemetry telemetry-tl" id="tel-tl">BOOT://GDGCIT.IN<br/><span style="opacity:.7">NODE_ENV: LAUNCH</span></div>
+    <div class="telemetry telemetry-tr" id="tel-tr">[MEM: OK · 60FPS]<br/><span style="opacity:.7" id="tel-beat">BEAT 01 // IGNITION</span></div>
+    <div class="telemetry telemetry-bl">CAMBRIDGE_INST_TECH<br/><span style="opacity:.7">BLR · 13.01°N 77.70°E</span></div>
+    <div class="telemetry telemetry-br">GDG_ON_CAMPUS<br/><span style="opacity:.7" id="tel-time">0.00s / 6.50s</span></div>
+
+    <!-- Beat 1: Four Google Color Band Whips -->
+    <div class="color-bands" id="color-bands" aria-hidden="true">
+      <div class="energy-band b-blue" id="band-blue"></div>
+      <div class="energy-band b-red" id="band-red"></div>
+      <div class="energy-band b-yellow" id="band-yellow"></div>
+      <div class="energy-band b-green" id="band-green"></div>
+    </div>
+
+    <!-- 3 Depth-Tier Sticker Layers -->
+    <div class="sticker-layer" id="layer-1" aria-hidden="true"></div>
+    <div class="sticker-layer" id="layer-2" aria-hidden="true"></div>
+    <div class="sticker-layer" id="layer-3" aria-hidden="true"></div>
+
+    <!-- Canvas for particles, speed lines & click-to-burst shockwaves -->
+    <canvas id="fx-canvas"></canvas>
+    <div id="impact-flash"></div>
+
+    <!-- Center Hero Lockup -->
+    <div class="hero-center-wrap">
+      <div class="hero-card" id="hero-card">
+        <!-- Side-by-side flashing color aura bands -->
+        <div class="aura-bands" id="aura-bands">
+          <div class="aura-pill a1"></div>
+          <div class="aura-pill a2"></div>
+          <div class="aura-pill a3"></div>
+          <div class="aura-pill a4"></div>
+        </div>
+
+        <!-- Thin rotating HUD reticle rings -->
+        <svg class="hud-rings" id="hud-rings" viewBox="0 0 240 240" fill="none">
+          <circle class="ring-spin-cw" cx="120" cy="120" r="108" stroke="var(--logo-rim)" stroke-width="1.5" stroke-dasharray="18 10 4 10"/>
+          <circle class="ring-spin-ccw" cx="120" cy="120" r="88" stroke="var(--g-blue)" stroke-width="1" stroke-opacity="0.45" stroke-dasharray="6 14"/>
+          <g stroke="var(--logo-subtitle)" stroke-width="2" stroke-opacity="0.55">
+            <path d="M24 38 V24 H38"/>
+            <path d="M202 24 H216 V38"/>
+            <path d="M24 202 V216 H38"/>
+            <path d="M202 216 H216 V202"/>
+          </g>
+        </svg>
+
+        <!-- Intact GDG < > Emblem + Full Wordmark -->
+        <div class="logo-lockup" id="logo-lockup">
+          <div class="emblem-slot" id="emblem-slot">
+            <!-- Exact Verified GDG < > Inline SVG -->
+            <svg id="svg-emblem" class="gdg-mark" viewBox="0 0 184 114" width="100%" height="100%" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="GDG Logo">
+              <!-- LEFT CHEVRON (<): RED (upper arm, UNDER) drawn FIRST, BLUE (lower arm, OVER) drawn SECOND -->
+              <g transform="translate(27, 57)">
+                <rect x="-19" y="-19" width="86" height="38" rx="19" ry="19" transform="rotate(-37)" fill="#EA4335" stroke="#181A1F" stroke-width="3.2" stroke-linejoin="round"/>
+                <rect x="-19" y="-19" width="86" height="38" rx="19" ry="19" transform="rotate(37)" fill="#4285F4" stroke="#181A1F" stroke-width="3.2" stroke-linejoin="round"/>
+              </g>
+              <!-- RIGHT CHEVRON (>): YELLOW (lower arm, UNDER) drawn FIRST, GREEN (upper arm, OVER) drawn SECOND -->
+              <g transform="translate(157, 57)">
+                <rect x="-19" y="-19" width="86" height="38" rx="19" ry="19" transform="rotate(143)" fill="#F9AB00" stroke="#181A1F" stroke-width="3.2" stroke-linejoin="round"/>
+                <rect x="-19" y="-19" width="86" height="38" rx="19" ry="19" transform="rotate(-143)" fill="#34A853" stroke="#181A1F" stroke-width="3.2" stroke-linejoin="round"/>
+              </g>
+            </svg>
+          </div>
+
+          <div class="wordmark-mask" id="wordmark-mask">
+            <div class="wordmark-inner" id="wordmark-inner">
+              <div class="wordmark-line1" id="wordmark-line1">Google Developer Group</div>
+              <div class="wordmark-line2" id="wordmark-line2">Cambridge Institute of Technology</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Neo-Brutalist Thick-Bordered Progress Bar -->
+        <div class="loader-console" id="loader-console">
+          <div class="loader-track">
+            <div class="loader-fill" id="loader-fill"></div>
+          </div>
+          <div class="loader-meta">
+            <div class="loader-status">
+              <span class="status-pulse" id="status-pulse"></span>
+              <span id="status-text">Initializing GDG Core...</span>
+            </div>
+            <span class="loader-pct" id="loader-pct">00%</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- =========================================================
+       APPLICATION LOGIC & 5-BEAT CHOREOGRAPHY ENGINE
+       ========================================================= -->
+  <script>
+    (() => {
+      // -------------------------------------------------------
+      // STATE & CONFIG
+      // -------------------------------------------------------
+      const state = {
+        theme: 'navy',            // 'navy' | 'slate' | 'light'
+        seqMode: 'full',          // 'full' (6.5s) | 'quick' (2.5s)
+        logoMode: 'full',         // 'full' | 'icon'
+        loop: false,
+        playing: true,
+        speed: 1,
+        sound: false,
+        hudHidden: false,
+        elapsed: 0,               // seconds
+        duration: 6.5,
+        lastTimestamp: 0,
+        lastBeatTriggered: 0,
+        flashTriggered: false,
+        confettiTriggered: false,
+        curtainTriggered: false,
+        mouseX: 0,
+        mouseY: 0,
+        targetMouseX: 0,
+        targetMouseY: 0,
+        customAssets: {
+          emblem: null,
+          darkLogo: null,
+          whiteLogo: null
+        }
+      };
+
+      const STATUS_MESSAGES = [
+        { at: 0.00, text: 'Initializing GDG Core...' },
+        { at: 0.22, text: 'Compiling sticker assets...' },
+        { at: 0.45, text: 'Connecting CIT Chapter...' },
+        { at: 0.70, text: 'Mounting 5 domains...' },
+        { at: 0.92, text: 'Launch Ready!' }
+      ];
+
+      // DOM refs
+      const stage = document.getElementById('splash-stage');
+      const colorBands = document.getElementById('color-bands');
+      const bandBlue = document.getElementById('band-blue');
+      const bandRed = document.getElementById('band-red');
+      const bandYellow = document.getElementById('band-yellow');
+      const bandGreen = document.getElementById('band-green');
+      const layer1 = document.getElementById('layer-1');
+      const layer2 = document.getElementById('layer-2');
+      const layer3 = document.getElementById('layer-3');
+      const heroCard = document.getElementById('hero-card');
+      const auraBands = document.getElementById('aura-bands');
+      const hudRings = document.getElementById('hud-rings');
+      const emblemSlot = document.getElementById('emblem-slot');
+      const wordmarkMask = document.getElementById('wordmark-mask');
+      const wordmarkInner = document.getElementById('wordmark-inner');
+      const loaderConsole = document.getElementById('loader-console');
+      const loaderFill = document.getElementById('loader-fill');
+      const loaderPct = document.getElementById('loader-pct');
+      const statusText = document.getElementById('status-text');
+      const impactFlash = document.getElementById('impact-flash');
+      const telBeat = document.getElementById('tel-beat');
+      const telTime = document.getElementById('tel-time');
+      const curtainLeft = document.getElementById('curtain-left');
+      const curtainRight = document.getElementById('curtain-right');
+      const fxCanvas = document.getElementById('fx-canvas');
+      const ctx = fxCanvas.getContext('2d');
+
+      // -------------------------------------------------------
+      // WEB AUDIO SYNTH (SUBTLE UI TICKS, OFF BY DEFAULT)
+      // -------------------------------------------------------
+      let audioCtx = null;
+      function playTone(freq, duration = 0.08, type = 'sine', gainVal = 0.05) {
+        if (!state.sound) return;
+        try {
+          if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+          if (audioCtx.state === 'suspended') audioCtx.resume();
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = type;
+          osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+          gain.gain.setValueAtTime(gainVal, audioCtx.currentTime);
+          gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start();
+          osc.stop(audioCtx.currentTime + duration);
+        } catch (_) {}
+      }
+
+      // -------------------------------------------------------
+      // KINETIC EDGE TICKERS
+      // -------------------------------------------------------
+      const TICKER_ITEMS = [
+        { label: 'AI/ML & ROBOTICS', color: '#4285F4' },
+        { label: 'WEBDEV & DEVOPS', color: '#EA4335' },
+        { label: 'CYBERSECURITY & BLOCKCHAIN', color: '#FBBC04' },
+        { label: 'MARKETING & CURATION', color: '#34A853' },
+        { label: 'SOCIAL MEDIA & UX DESIGN', color: '#FF4F96' },
+        { label: 'GDGCIT.IN', color: '#00C2FF' }
+      ];
+      function buildTickers() {
+        const html = [...TICKER_ITEMS, ...TICKER_ITEMS, ...TICKER_ITEMS, ...TICKER_ITEMS]
+          .map(it => `<span class="ticker-item"><span class="ticker-dot" style="background:${it.color}"></span>${it.label}</span>`)
+          .join('');
+        document.getElementById('ticker-top-track').innerHTML = html;
+        document.getElementById('ticker-bottom-track').innerHTML = html;
+      }
+      buildTickers();
+
+      // -------------------------------------------------------
+      // COMPLETE CODING STICKER SVG LIBRARY (elementts.png)
+      // -------------------------------------------------------
+      const STICKERS = {
+        yellowSquareBrackets: () => `
+          <svg width="64" height="58" viewBox="0 0 80 72" fill="none">
+            <path d="M28 8 H10 V64 H28 V54 H20 V18 H28 Z" fill="#FCE081" stroke="var(--sticker-dark-stroke)" stroke-width="3.2" stroke-linejoin="round"/>
+            <path d="M52 8 H70 V64 H52 V54 H60 V18 H52 Z" fill="#FCE081" stroke="var(--sticker-dark-stroke)" stroke-width="3.2" stroke-linejoin="round"/>
+          </svg>`,
+        mintCurlyBraces: () => `
+          <svg width="68" height="62" viewBox="0 0 84 76" fill="none">
+            <path d="M32 8 H22 C16 8 14 14 14 20 V29 C14 33 11 36 7 38 C11 40 14 43 14 47 V56 C14 62 16 68 22 68 H32 V58 H25 C23 58 22 56 22 52 V45 C22 41 20 39 17 38 C20 37 22 35 22 31 V24 C22 20 23 18 25 18 H32 Z" fill="#B4F0AF" stroke="var(--sticker-dark-stroke)" stroke-width="3.2" stroke-linejoin="round"/>
+            <path d="M52 8 H62 C68 8 70 14 70 20 V29 C70 33 73 36 77 38 C73 40 70 43 70 47 V56 C70 62 68 68 62 68 H52 V58 H59 C61 58 62 56 62 52 V45 C62 41 64 39 67 38 C64 37 62 35 62 31 V24 C62 20 61 18 59 18 H52 Z" fill="#B4F0AF" stroke="var(--sticker-dark-stroke)" stroke-width="3.2" stroke-linejoin="round"/>
+          </svg>`,
+        redArrow: () => `
+          <svg width="74" height="46" viewBox="0 0 92 56" fill="none">
+            <path d="M6 20 H54 V6 L86 28 L54 50 V36 H6 Z" fill="#FF2E2E" stroke="var(--sticker-dark-stroke)" stroke-width="3.2" stroke-linejoin="round"/>
+          </svg>`,
+        redPlus: () => `
+          <svg width="50" height="50" viewBox="0 0 64 64" fill="none">
+            <path d="M24 6 H40 V24 H58 V40 H40 V58 H24 V40 H6 V24 H24 Z" fill="#FF2E2E" stroke="var(--sticker-dark-stroke)" stroke-width="3.2" stroke-linejoin="round"/>
+          </svg>`,
+        greenCross: () => `
+          <svg width="52" height="52" viewBox="0 0 64 64" fill="none">
+            <path d="M16 6 L32 22 L48 6 L58 16 L42 32 L58 48 L48 58 L32 42 L16 58 L6 48 L22 32 L6 16 Z" fill="#0FA958" stroke="var(--sticker-dark-stroke)" stroke-width="3.2" stroke-linejoin="round"/>
+          </svg>`,
+        blueHash: () => `
+          <svg width="54" height="54" viewBox="0 0 68 68" fill="none">
+            <path d="M18 8 H30 V20 H38 V8 H50 V20 H60 V32 H50 V38 H60 V50 H50 V60 H38 V50 H30 V60 H18 V50 H8 V38 H18 V32 H8 V20 H18 Z M30 32 V38 H38 V32 Z" fill="#1D78F2" stroke="var(--sticker-dark-stroke)" stroke-width="3" stroke-linejoin="round"/>
+          </svg>`,
+        blueQuotes: () => `
+          <svg width="46" height="36" viewBox="0 0 56 44" fill="none">
+            <path d="M8 18 C8 10 14 6 20 8 C24 10 24 16 20 22 C17 28 13 33 8 36 L6 30 C10 26 12 22 12 19 C9 19 8 18 8 18 Z" fill="#1D78F2" stroke="var(--sticker-dark-stroke)" stroke-width="2.8" stroke-linejoin="round"/>
+            <path d="M30 18 C30 10 36 6 42 8 C46 10 46 16 42 22 C39 28 35 33 30 36 L28 30 C32 26 34 22 34 19 C31 19 30 18 30 18 Z" fill="#1D78F2" stroke="var(--sticker-dark-stroke)" stroke-width="2.8" stroke-linejoin="round"/>
+          </svg>`,
+        pinkParenR: () => `
+          <svg width="36" height="72" viewBox="0 0 44 88" fill="none">
+            <path d="M8 8 C34 14 38 74 8 80 V66 C22 62 22 26 8 22 Z" fill="#FF4F96" stroke="var(--sticker-dark-stroke)" stroke-width="3.2" stroke-linejoin="round"/>
+          </svg>`,
+        orangeParenL: () => `
+          <svg width="36" height="72" viewBox="0 0 44 88" fill="none">
+            <path d="M36 8 C10 14 6 74 36 80 V66 C22 62 22 26 36 22 Z" fill="#FF9E00" stroke="var(--sticker-dark-stroke)" stroke-width="3.2" stroke-linejoin="round"/>
+          </svg>`,
+        pinkCloud: () => `
+          <svg width="82" height="38" viewBox="0 0 96 44" fill="none">
+            <path d="M22 36 C12 36 6 30 6 22 C6 14 12 8 22 8 C27 8 31 10 34 13 C38 9 43 7 48 7 C53 7 58 9 62 13 C65 10 69 8 74 8 C84 8 90 14 90 22 C90 30 84 36 74 36 C69 36 65 34 62 31 C58 35 53 37 48 37 C43 37 38 35 34 31 C31 34 27 36 22 36 Z" fill="#FFB6C8" stroke="var(--sticker-dark-stroke)" stroke-width="3"/>
+          </svg>`,
+        cyanBar: () => `
+          <svg width="62" height="22" viewBox="0 0 72 24" fill="none">
+            <rect x="4" y="4" width="64" height="16" rx="4" fill="#00C2FF" stroke="var(--sticker-dark-stroke)" stroke-width="3"/>
+          </svg>`,
+        yellowSemi: () => `
+          <svg width="34" height="58" viewBox="0 0 40 70" fill="none">
+            <circle cx="20" cy="18" r="11" fill="#FBBC04" stroke="var(--sticker-dark-stroke)" stroke-width="3"/>
+            <path d="M11 36 H29 C29 50 23 59 12 64 L8 55 C14 52 17 48 17 43 H11 Z" fill="#FBBC04" stroke="var(--sticker-dark-stroke)" stroke-width="3" stroke-linejoin="round"/>
+          </svg>`,
+        greenEquals: () => `
+          <svg width="52" height="36" viewBox="0 0 60 40" fill="none">
+            <rect x="4" y="4" width="52" height="12" rx="3" fill="#34A853" stroke="var(--sticker-dark-stroke)" stroke-width="3"/>
+            <rect x="4" y="24" width="52" height="12" rx="3" fill="#34A853" stroke="var(--sticker-dark-stroke)" stroke-width="3"/>
+          </svg>`,
+        skyDots: () => `
+          <svg width="66" height="24" viewBox="0 0 78 26" fill="none">
+            <circle cx="13" cy="13" r="9" fill="#7CE0F9" stroke="var(--sticker-dark-stroke)" stroke-width="2.8"/>
+            <circle cx="39" cy="13" r="9" fill="#7CE0F9" stroke="var(--sticker-dark-stroke)" stroke-width="2.8"/>
+            <circle cx="65" cy="13" r="9" fill="#7CE0F9" stroke="var(--sticker-dark-stroke)" stroke-width="2.8"/>
+          </svg>`,
+        redDot: () => `
+          <svg width="28" height="28" viewBox="0 0 32 32" fill="none">
+            <circle cx="16" cy="16" r="12" fill="#FF2E2E" stroke="var(--sticker-dark-stroke)" stroke-width="3"/>
+          </svg>`,
+        pinkColon: () => `
+          <svg width="28" height="52" viewBox="0 0 32 60" fill="none">
+            <circle cx="16" cy="16" r="11" fill="#FFB6C8" stroke="var(--sticker-dark-stroke)" stroke-width="3"/>
+            <circle cx="16" cy="44" r="11" fill="#FFB6C8" stroke="var(--sticker-dark-stroke)" stroke-width="3"/>
+          </svg>`,
+        outlineParens: () => `
+          <svg width="86" height="72" viewBox="0 0 96 80" fill="none">
+            <path d="M32 10 C10 24 10 56 32 70" stroke="var(--sticker-outline)" stroke-width="3" stroke-linecap="round"/>
+            <path d="M64 10 C86 24 86 56 64 70" stroke="var(--sticker-outline)" stroke-width="3" stroke-linecap="round"/>
+          </svg>`,
+        outlineScallop: () => `
+          <svg width="96" height="84" viewBox="0 0 100 90" fill="none">
+            <path d="M24 10 C10 10 10 26 24 26 C10 26 10 44 24 44 C10 44 10 62 24 62 C10 62 10 78 24 78" stroke="var(--sticker-outline)" stroke-width="2.8" stroke-linecap="round"/>
+            <path d="M76 10 C90 10 90 26 76 26 C90 26 90 44 76 44 C90 44 90 62 76 62 C90 62 90 78 76 78" stroke="var(--sticker-outline)" stroke-width="2.8" stroke-linecap="round"/>
+          </svg>`,
+        outlineHash: () => `
+          <svg width="78" height="78" viewBox="0 0 80 80" fill="none">
+            <path d="M28 10 L22 70 M58 10 L52 70 M10 28 H70 M8 52 H68" stroke="var(--sticker-outline)" stroke-width="2.8" stroke-linecap="round"/>
+          </svg>`,
+        outlineTag: () => `
+          <svg width="88" height="50" viewBox="0 0 96 52" fill="none">
+            <path d="M28 10 L10 26 L28 42 M68 10 L86 26 L68 42 M54 8 L42 44" stroke="var(--sticker-outline)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>`,
+        outlineAt: () => `
+          <svg width="56" height="56" viewBox="0 0 60 60" fill="none">
+            <text x="30" y="42" text-anchor="middle" font-family="Space Grotesk, sans-serif" font-size="42" font-weight="500" fill="none" stroke="var(--sticker-outline)" stroke-width="2">@</text>
+          </svg>`,
+        sparkle: () => `
+          <svg width="32" height="32" viewBox="0 0 36 36" fill="none">
+            <path d="M18 2 L21 15 L34 18 L21 21 L18 34 L15 21 L2 18 L15 15 Z" fill="#FCE081" stroke="var(--sticker-dark-stroke)" stroke-width="2"/>
+          </svg>`
+      };
+
+      // 3-Tier Sticker Layout with Radial Exclusion Zone around Center Logo
+      const STICKER_DEFS = [
+        // Layer 1 (Background Texture, drifting outlines)
+        { layer: 1, key: 'outlineScallop', x: -39, y: -32, rot: -12, scale: 1.4 },
+        { layer: 1, key: 'outlineHash',    x:  38, y: -30, rot:  14, scale: 1.3 },
+        { layer: 1, key: 'outlineParens',  x: -41, y:  28, rot:   8, scale: 1.35 },
+        { layer: 1, key: 'outlineTag',     x:  37, y:  31, rot: -10, scale: 1.25 },
+        { layer: 1, key: 'outlineAt',      x: -18, y: -39, rot:  18, scale: 1.2 },
+        { layer: 1, key: 'outlineHash',    x:  16, y:  39, rot: -20, scale: 1.0 },
+
+        // Layer 2 (Midground Stickers orbiting perimeter)
+        { layer: 2, key: 'mintCurlyBraces', x: -33, y: -26, rot: -14, scale: 0.96 },
+        { layer: 2, key: 'orangeParenL',    x: -42, y:  -2, rot:  -8, scale: 0.92 },
+        { layer: 2, key: 'greenEquals',     x: -31, y:  26, rot:  11, scale: 0.92 },
+        { layer: 2, key: 'blueQuotes',      x: -14, y: -35, rot: -12, scale: 0.94 },
+        { layer: 2, key: 'cyanBar',         x:  14, y: -34, rot:   7, scale: 0.95 },
+        { layer: 2, key: 'pinkParenR',      x:  42, y:  -5, rot:   9, scale: 0.92 },
+        { layer: 2, key: 'yellowSemi',      x:  32, y:  24, rot: -14, scale: 0.9 },
+        { layer: 2, key: 'skyDots',         x:  -6, y:  35, rot:  -4, scale: 0.96 },
+        { layer: 2, key: 'redPlus',         x:  25, y: -29, rot:  16, scale: 0.88 },
+        { layer: 2, key: 'pinkColon',       x: -22, y:  32, rot:  -9, scale: 0.85 },
+        { layer: 2, key: 'redDot',          x:  12, y:  34, rot:   0, scale: 0.9 },
+        { layer: 2, key: 'sparkle',         x:  -2, y: -37, rot:   0, scale: 0.9 },
+
+        // Layer 3 (Foreground Hero Pop corner anchors)
+        { layer: 3, key: 'yellowSquareBrackets', x: -39, y: -19, rot: -10, scale: 1.04 },
+        { layer: 3, key: 'redArrow',             x:  36, y: -20, rot: -18, scale: 1.02 },
+        { layer: 3, key: 'blueHash',             x:  39, y:  17, rot:  12, scale: 1.02 },
+        { layer: 3, key: 'greenCross',           x: -36, y:  20, rot: -14, scale: 1.0 },
+        { layer: 3, key: 'pinkCloud',            x:  22, y:  33, rot:   6, scale: 0.98 }
+      ];
+
+      const stickerNodes = [];
+      function populateStickers() {
+        layer1.innerHTML = '';
+        layer2.innerHTML = '';
+        layer3.innerHTML = '';
+        stickerNodes.length = 0;
+
+        STICKER_DEFS.forEach((def, idx) => {
+          const el = document.createElement('div');
+          el.className = 'sticker-node';
+          const floatWrap = document.createElement('div');
+          floatWrap.className = 'sticker-float' + (def.layer >= 2 ? ' neo-shadow' : '');
+          floatWrap.style.setProperty('--rot', `${def.rot}deg`);
+          floatWrap.style.setProperty('--dur', `${3.8 + (idx % 5) * 0.65}s`);
+          floatWrap.style.setProperty('--delay', `${(idx * 0.23) % 2.4}s`);
+          floatWrap.innerHTML = STICKERS[def.key]();
+          el.appendChild(floatWrap);
+
+          if (def.layer === 1) layer1.appendChild(el);
+          else if (def.layer === 2) layer2.appendChild(el);
+          else layer3.appendChild(el);
+
+          stickerNodes.push({ el, def, idx });
+        });
+      }
+      populateStickers();
+
+      // -------------------------------------------------------
+      // CANVAS PARTICLE & CLICK-TO-BURST SHOCKWAVE SYSTEM
+      // -------------------------------------------------------
+      let particles = [];
+      let shockwaves = [];
+      const BURST_SYMBOLS = ['+', '#', '→', '●', '×', '{ }'];
+      const BURST_COLORS = ['#4285F4', '#EA4335', '#FBBC04', '#34A853', '#FF4F96', '#00C2FF'];
+
+      function resizeCanvas() {
+        fxCanvas.width = window.innerWidth * window.devicePixelRatio;
+        fxCanvas.height = window.innerHeight * window.devicePixelRatio;
+        ctx.setTransform(window.devicePixelRatio, 0, 0, window.devicePixelRatio, 0, 0);
+      }
+      window.addEventListener('resize', resizeCanvas);
+      resizeCanvas();
+
+      function spawnBurst(x, y, count = 20, power = 1) {
+        shockwaves.push({
+          x, y, r: 8, maxR: 130 * power, alpha: 0.9,
+          color: BURST_COLORS[Math.floor(Math.random() * BURST_COLORS.length)]
+        });
+        for (let i = 0; i < count; i++) {
+          const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.4;
+          const speed = (140 + Math.random() * 260) * power;
+          particles.push({
+            x, y,
+            vx: Math.cos(angle) * speed,
+            vy: Math.sin(angle) * speed - 40,
+            rot: Math.random() * Math.PI * 2,
+            vrot: (Math.random() - 0.5) * 8,
+            size: 11 + Math.random() * 11,
+            alpha: 1,
+            decay: 0.8 + Math.random() * 0.7,
+            symbol: BURST_SYMBOLS[Math.floor(Math.random() * BURST_SYMBOLS.length)],
+            color: BURST_COLORS[Math.floor(Math.random() * BURST_COLORS.length)]
+          });
+        }
+      }
+
+      stage.addEventListener('pointerdown', (e) => {
+        if (e.target.closest('#studio-hud') || e.target.closest('#png-modal')) return;
+        spawnBurst(e.clientX, e.clientY, 16, 0.95);
+        playTone(580, 0.06, 'triangle', 0.04);
+      });
+
+      function updateAndDrawFX(dt) {
+        const w = window.innerWidth;
+        const h = window.innerHeight;
+        ctx.clearRect(0, 0, w, h);
+
+        // Shockwaves
+        for (let i = shockwaves.length - 1; i >= 0; i--) {
+          const s = shockwaves[i];
+          s.r += 340 * dt;
+          s.alpha -= 1.65 * dt;
+          if (s.alpha <= 0) {
+            shockwaves.splice(i, 1);
+            continue;
+          }
+          ctx.save();
+          ctx.beginPath();
+          ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+          ctx.strokeStyle = s.color;
+          ctx.globalAlpha = s.alpha;
+          ctx.lineWidth = 3;
+          ctx.stroke();
+          ctx.restore();
+        }
+
+        // Particles
+        for (let i = particles.length - 1; i >= 0; i--) {
+          const p = particles[i];
+          p.x += p.vx * dt;
+          p.y += p.vy * dt;
+          p.vy += 320 * dt; // subtle gravity
+          p.vx *= 0.96;
+          p.rot += p.vrot * dt;
+          p.alpha -= p.decay * dt;
+          if (p.alpha <= 0) {
+            particles.splice(i, 1);
+            continue;
+          }
+          ctx.save();
+          ctx.translate(p.x, p.y);
+          ctx.rotate(p.rot);
+          ctx.globalAlpha = p.alpha;
+          ctx.fillStyle = p.color;
+          ctx.font = `800 ${p.size}px "Space Grotesk", sans-serif`;
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText(p.symbol, 0, 0);
+          ctx.restore();
+        }
+      }
+
+      // -------------------------------------------------------
+      // EASING HELPERS
+      // -------------------------------------------------------
+      const clamp01 = (v) => Math.max(0, Math.min(1, v));
+      const easeOutCubic = (t) => 1 - Math.pow(1 - t, 3);
+      const easeOutBack = (t) => {
+        const c1 = 1.70158;
+        const c3 = c1 + 1;
+        return 1 + c3 * Math.pow(t - 1, 3) + c1 * Math.pow(t - 1, 2);
+      };
+      const easeInOutQuart = (t) => t < 0.5 ? 8 * t * t * t * t : 1 - Math.pow(-2 * t + 2, 4) / 2;
+
+      // -------------------------------------------------------
+      // APPLY CUSTOM OR DEFAULT LOGO ASSETS
+      // -------------------------------------------------------
+      function syncLogoAssets() {
+        // Emblem
+        if (state.customAssets.emblem) {
+          emblemSlot.innerHTML = `<img src="${state.customAssets.emblem}" class="custom-uploaded" alt="Custom GDG Emblem" />`;
+        } else {
+          emblemSlot.innerHTML = `
+            <svg id="svg-emblem" class="gdg-mark" viewBox="0 0 184 114" width="100%" height="100%" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="GDG Logo">
+              <!-- LEFT CHEVRON (<): RED (upper arm, UNDER) drawn FIRST, BLUE (lower arm, OVER) drawn SECOND -->
+              <g transform="translate(27, 57)">
+                <rect x="-19" y="-19" width="86" height="38" rx="19" ry="19" transform="rotate(-37)" fill="#EA4335" stroke="#181A1F" stroke-width="3.2" stroke-linejoin="round"/>
+                <rect x="-19" y="-19" width="86" height="38" rx="19" ry="19" transform="rotate(37)" fill="#4285F4" stroke="#181A1F" stroke-width="3.2" stroke-linejoin="round"/>
+              </g>
+              <!-- RIGHT CHEVRON (>): YELLOW (lower arm, UNDER) drawn FIRST, GREEN (upper arm, OVER) drawn SECOND -->
+              <g transform="translate(157, 57)">
+                <rect x="-19" y="-19" width="86" height="38" rx="19" ry="19" transform="rotate(143)" fill="#F9AB00" stroke="#181A1F" stroke-width="3.2" stroke-linejoin="round"/>
+                <rect x="-19" y="-19" width="86" height="38" rx="19" ry="19" transform="rotate(-143)" fill="#34A853" stroke="#181A1F" stroke-width="3.2" stroke-linejoin="round"/>
+              </g>
+            </svg>`;
+        }
+
+        // Wordmark (if user uploaded full PNG for active theme)
+        const isLight = state.theme === 'light';
+        const customWordmark = isLight ? state.customAssets.darkLogo : state.customAssets.whiteLogo;
+        if (customWordmark) {
+          wordmarkInner.innerHTML = `<img src="${customWordmark}" class="wordmark-custom-img" alt="Custom GDG CIT Wordmark" />`;
+        } else {
+          wordmarkInner.innerHTML = `
+            <div class="wordmark-line1">Google Developer Group</div>
+            <div class="wordmark-line2">Cambridge Institute of Technology</div>`;
+        }
+      }
+
+      // -------------------------------------------------------
+      // 5-BEAT CHOREOGRAPHY RENDERER
+      // -------------------------------------------------------
+      function renderTimeline(t) {
+        const vw = window.innerWidth / 100;
+        const vh = window.innerHeight / 100;
+
+        if (state.seqMode === 'quick') {
+          // Compact 2.5s loop mode
+          stage.classList.add('quick-loop-active');
+          colorBands.style.opacity = 0;
+          hudRings.style.opacity = 0.7;
+          hudRings.style.transform = 'translate(-50%, -50%) scale(1)';
+          auraBands.style.opacity = 0.35 + Math.sin(t * Math.PI * 2) * 0.2;
+          auraBands.style.transform = 'translate(-50%, -50%) scaleX(1)';
+          emblemSlot.style.opacity = 1;
+          emblemSlot.style.transform = 'scale(1) rotate(0deg)';
+          wordmarkMask.style.opacity = 0;
+          wordmarkMask.style.width = '0px';
+          loaderConsole.style.opacity = 1;
+          loaderConsole.style.transform = 'translateY(0)';
+
+          const pct = Math.round((t / state.duration) * 100);
+          loaderFill.style.width = `${pct}%`;
+          loaderPct.textContent = `${String(pct).padStart(2, '0')}%`;
+          statusText.textContent = 'Transitioning route...';
+          telBeat.textContent = 'MODE // QUICK LOOP';
+          telTime.textContent = `${t.toFixed(2)}s / ${state.duration.toFixed(2)}s`;
+
+          stickerNodes.forEach(({ el, def }) => {
+            el.style.opacity = 1;
+            el.style.transform = `translate(calc(-50% + ${def.x * vw}px), calc(-50% + ${def.y * vh}px)) scale(${def.scale * 0.85})`;
+          });
+          return;
+        }
+
+        stage.classList.remove('quick-loop-active');
+        telTime.textContent = `${t.toFixed(2)}s / 6.50s`;
+
+        // BEAT 1 (0.0s – 1.1s): Color Band Whip
+        const b1 = clamp01(t / 1.1);
+        if (t < 1.35) {
+          colorBands.style.opacity = b1 < 0.8 ? 1 : 1 - clamp01((t - 0.88) / 0.45);
+          const whip = easeOutCubic(clamp01(t / 0.72));
+          const exit = easeInOutQuart(clamp01((t - 0.72) / 0.55));
+          bandBlue.style.transform   = `translateX(${(-130 + whip * 145 + exit * 135)}vw) scaleX(${1.3 - whip * 0.5})`;
+          bandRed.style.transform    = `translateX(${(130 - whip * 145 - exit * 135)}vw) scaleX(${1.3 - whip * 0.5})`;
+          bandYellow.style.transform = `translateX(${(-130 + whip * 145 + exit * 135)}vw) scaleX(${1.3 - whip * 0.5})`;
+          bandGreen.style.transform  = `translateX(${(130 - whip * 145 - exit * 135)}vw) scaleX(${1.3 - whip * 0.5})`;
+        } else {
+          colorBands.style.opacity = 0;
+        }
+
+        // BEAT 2 (1.1s – 2.3s): Sticker Vortex Burst
+        stickerNodes.forEach(({ el, def, idx }) => {
+          const delay = 0.85 + (idx % 10) * 0.06;
+          const p = clamp01((t - delay) / 0.75);
+          const eased = easeOutBack(p);
+          const tx = def.x * vw * eased;
+          const ty = def.y * vh * eased;
+          const sc = def.scale * eased;
+          el.style.opacity = p > 0 ? Math.min(1, p * 2.2) : 0;
+          el.style.transform = `translate(calc(-50% + ${tx}px), calc(-50% + ${ty}px)) scale(${sc})`;
+        });
+
+        // BEAT 3 (2.1s – 3.7s): Intact Hero < > Emblem + Side-by-Side Color Flash
+        const b3 = clamp01((t - 2.0) / 0.65);
+        const embScale = easeOutBack(b3);
+        emblemSlot.style.opacity = b3 > 0 ? 1 : 0;
+        emblemSlot.style.transform = `scale(${embScale}) rotate(${(1 - easeOutCubic(b3)) * -12}deg)`;
+        if (t >= 2.25 && t <= 4.0) {
+          const pulse = Math.sin((t - 2.25) * 14) * 0.5 + 0.5;
+          auraBands.style.opacity = (0.3 + pulse * 0.48) * (1 - clamp01((t - 3.5) / 0.5));
+          auraBands.style.transform = `translate(-50%, -50%) scaleX(${0.65 + easeOutCubic(clamp01((t - 2.25) / 0.5)) * 0.7})`;
+        } else {
+          auraBands.style.opacity = 0;
+        }
+
+        const ringP = clamp01((t - 2.15) / 0.6);
+        hudRings.style.opacity = ringP * (1 - clamp01((t - 4.1) / 0.55) * 0.6);
+        hudRings.style.transform = `translate(-50%, -50%) scale(${0.6 + easeOutCubic(ringP) * 0.4})`;
+
+        // BEAT 4 (3.7s – 5.2s): Full Wordmark Kinetic Slide Reveal + Progress Bar
+        const showFullWordmark = state.logoMode === 'full';
+        const b4 = clamp01((t - 3.5) / 0.7);
+        const fullW = Math.min(wordmarkInner.scrollWidth + 8, window.innerWidth * 0.74);
+
+        if (showFullWordmark) {
+          wordmarkMask.style.width = `${easeOutCubic(b4) * fullW}px`;
+          wordmarkMask.style.opacity = b4;
+        } else {
+          wordmarkMask.style.width = '0px';
+          wordmarkMask.style.opacity = 0;
+        }
+
+        // Progress bar appears smoothly from Beat 2 onward
+        const barIn = clamp01((t - 1.6) / 0.5);
+        loaderConsole.style.opacity = barIn;
+        loaderConsole.style.transform = `translateY(${(1 - easeOutCubic(barIn)) * 16}px)`;
+
+        const progressRatio = clamp01((t - 1.3) / 3.9);
+        const pct = Math.min(100, Math.round(easeInOutQuart(progressRatio) * 100));
+        loaderFill.style.width = `${pct}%`;
+        loaderPct.textContent = `${String(pct).padStart(2, '0')}%`;
+
+        let currentMsg = STATUS_MESSAGES[0].text;
+        for (const m of STATUS_MESSAGES) {
+          if (progressRatio >= m.at) currentMsg = m.text;
+        }
+        statusText.textContent = currentMsg;
+
+        // Beat telemetry label + audio chimes
+        let beatNum = 1;
+        if (t < 1.1) { beatNum = 1; telBeat.textContent = 'BEAT 01 // IGNITION'; }
+        else if (t < 2.3) { beatNum = 2; telBeat.textContent = 'BEAT 02 // STICKER VORTEX'; }
+        else if (t < 3.7) { beatNum = 3; telBeat.textContent = 'BEAT 03 // EMBLEM LOCK'; }
+        else if (t < 5.2) { beatNum = 4; telBeat.textContent = 'BEAT 04 // WORDMARK REVEAL'; }
+        else { beatNum = 5; telBeat.textContent = 'BEAT 05 // LAUNCH READY'; }
+
+        if (beatNum !== state.lastBeatTriggered) {
+          state.lastBeatTriggered = beatNum;
+          if (beatNum === 3) playTone(523.25, 0.14, 'sine', 0.05); // C5
+          if (beatNum === 4) playTone(659.25, 0.14, 'sine', 0.05); // E5
+        }
+
+        // BEAT 5 (5.2s – 6.5s): Impact Flash & Celebratory Mini Sticker Burst
+        if (t >= 5.2 && !state.confettiTriggered) {
+          state.confettiTriggered = true;
+          impactFlash.style.opacity = '0.9';
+          setTimeout(() => { impactFlash.style.transition = 'opacity 0.55s ease'; impactFlash.style.opacity = '0'; }, 40);
+          spawnBurst(window.innerWidth / 2, window.innerHeight / 2, 34, 1.35);
+          playTone(783.99, 0.25, 'triangle', 0.06); // G5
+          setTimeout(() => playTone(1046.5, 0.3, 'sine', 0.05), 90); // C6
+        }
+      }
+
+      // -------------------------------------------------------
+      // SPLIT-CURTAIN REVEAL DEMO
+      // -------------------------------------------------------
+      function triggerCurtainReveal() {
+        curtainLeft.style.display = 'block';
+        curtainRight.style.display = 'block';
+        curtainLeft.classList.remove('open-left');
+        curtainRight.classList.remove('open-right');
+        stage.style.opacity = '0';
+        stage.style.pointerEvents = 'none';
+
+        requestAnimationFrame(() => {
+          requestAnimationFrame(() => {
+            curtainLeft.classList.add('open-left');
+            curtainRight.classList.add('open-right');
+          });
+        });
+
+        setTimeout(() => {
+          curtainLeft.style.display = 'none';
+          curtainRight.style.display = 'none';
+          window.parent.postMessage({ type: 'gdg-cit-intro-complete' },       function resetSequence() {
+        state.elapsed = 0;
+        state.lastBeatTriggered = 0;
+        state.confettiTriggered = false;
+        state.curtainTriggered = false;
+        impactFlash.style.transition = 'none';
+        impactFlash.style.opacity = '0';
+        particles = [];
+        shockwaves = [];
+        renderTimeline(0);
+      }
+
+      // -------------------------------------------------------
+      // PARALLAX LOOP
+      // -------------------------------------------------------
+      window.addEventListener('pointermove', (e) => {
+        state.targetMouseX = (e.clientX / window.innerWidth - 0.5) * 2;
+        state.targetMouseY = (e.clientY / window.innerHeight - 0.5) * 2;
+      });
+
+      function updateParallax() {
+        state.mouseX += (state.targetMouseX - state.mouseX) * 0.08;
+        state.mouseY += (state.targetMouseY - state.mouseY) * 0.08;
+
+        layer1.style.transform = `translate(${state.mouseX * -14}px, ${state.mouseY * -14}px)`;
+        layer2.style.transform = `translate(${state.mouseX * -26}px, ${state.mouseY * -26}px)`;
+        layer3.style.transform = `translate(${state.mouseX * -42}px, ${state.mouseY * -42}px)`;
+        heroCard.style.transform = `rotateY(${state.mouseX * 5.5}deg) rotateX(${state.mouseY * -5.5}deg)`;
+      }
+
+      // -------------------------------------------------------
+      // MAIN ANIMATION LOOP
+      // -------------------------------------------------------
+      function tick(ts) {
+        if (!state.lastTimestamp) state.lastTimestamp = ts;
+        const rawDt = Math.min(0.05, (ts - state.lastTimestamp) / 1000);
+        state.lastTimestamp = ts;
+
+        if (state.playing) {
+          state.elapsed += rawDt * state.speed;
+          if (state.elapsed >= state.duration) {
+            if (state.loop) {
+              resetSequence();
+            } else if (!state.curtainTriggered) {
+              state.curtainTriggered = true;
+              state.elapsed = state.duration;
+              triggerCurtainReveal();
+            }
+          }
+        }
+
+        renderTimeline(state.elapsed);
+        updateParallax();
+        updateAndDrawFX(rawDt);
+        requestAnimationFrame(tick);
+      }
+
+      // Start!
+      syncLogoAssets();
+      requestAnimationFrame(tick);
+    })();
+  </script>
+</body>
+</html>
