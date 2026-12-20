@@ -86,6 +86,77 @@ function teamProfileCard(person, teamNames = []) {
     </article>`;
 }
 
+
+function gdgMarqueeLogo() {
+  return `<svg class="gdg-marquee-logo" viewBox="0 0 120 78" fill="none" aria-hidden="true" focusable="false">
+    <rect x="11" y="21" width="44" height="20" rx="10" transform="rotate(-36 33 31)" fill="#EA4335" stroke="#202124" stroke-width="5"></rect>
+    <rect x="11" y="37" width="44" height="20" rx="10" transform="rotate(36 33 47)" fill="#4285F4" stroke="#202124" stroke-width="5"></rect>
+    <rect x="65" y="37" width="44" height="20" rx="10" transform="rotate(-36 87 47)" fill="#FBBC04" stroke="#202124" stroke-width="5"></rect>
+    <rect x="65" y="21" width="44" height="20" rx="10" transform="rotate(36 87 31)" fill="#34A853" stroke="#202124" stroke-width="5"></rect>
+  </svg>`;
+}
+
+function gdgMarqueeSpark() {
+  return `<svg class="gdg-marquee-spark" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false">
+    <path d="M12 1C12.5 7.5 16.5 11.5 23 12C16.5 12.5 12.5 16.5 12 23C11.5 16.5 7.5 12.5 1 12C7.5 11.5 11.5 7.5 12 1Z"></path>
+  </svg>`;
+}
+
+const gdgMarqueePills = [
+  ['GDGoC CIT', 'blue', 'logo'],
+  ['BUILD • LEARN • CONNECT', 'red', 'spark'],
+  ['AI/ML & ROBOTICS', 'green', 'logo'],
+  ['WEB & DEVOPS', 'yellow', 'spark'],
+  ['CYBER & BLOCKCHAIN', 'pink', 'logo'],
+  ['MARKETING & CURATION', 'blue', 'spark'],
+  ['SOCIAL & UX', 'red', 'logo'],
+  ['CIT BENGALURU', 'green', 'spark'],
+];
+
+function gdgMarqueePillGroup(isClone = false) {
+  const cloneAttrs = isClone ? ' gdg-marquee-group--clone" aria-hidden="true' : '"';
+  return `<div class="gdg-marquee-group${cloneAttrs}">${gdgMarqueePills.map(([label, color, mark]) => `
+    <span class="gdg-marquee-pill gdg-marquee-pill--${color}">
+      ${mark === 'logo' ? gdgMarqueeLogo() : gdgMarqueeSpark()}
+      <span>${label}</span>
+    </span>`).join('')}
+  </div>`;
+}
+
+function gdgMarqueeDecoration(type) {
+  if (type === 'spin') {
+    return `<span class="gdg-marquee-spin"><svg width="20" height="20" viewBox="0 0 32 32" fill="none" aria-hidden="true"><path d="M16 4V28M4 16H28M7.5 7.5L24.5 24.5M24.5 7.5L7.5 24.5" stroke="#1A73E8" stroke-width="2.6" stroke-linecap="round"></path></svg></span>`;
+  }
+  if (type === 'arrow') {
+    return `<svg width="12" height="19" viewBox="0 0 30 48" fill="none" aria-hidden="true"><path d="M24 6C11 9 5 16 5 24C5 32 11 39 24 42V33C17 31 14 28 14 24C14 20 17 17 24 15V6Z" fill="#FFA000" stroke="#1E1E1E" stroke-width="2.5" stroke-linejoin="round"></path></svg>`;
+  }
+  if (type === 'quote') {
+    return `<svg width="19" height="19" viewBox="0 0 44 40" fill="none" aria-hidden="true"><path d="M11 26C7 26 5 23 5 18C5 11 10 6 17 5L18.5 9C14 11 12 13 12 16C15 16 18 18 18 21.5C18 24.5 15 26 11 26Z" fill="#1A73E8" stroke="#1E1E1E" stroke-width="2.4" stroke-linejoin="round"></path><path d="M30 26C26 26 24 23 24 18C24 11 29 6 36 5L37.5 9C33 11 31 13 31 16C34 16 37 18 37 21.5C37 24.5 34 26 30 26Z" fill="#1A73E8" stroke="#1E1E1E" stroke-width="2.4" stroke-linejoin="round"></path></svg>`;
+  }
+  return `<svg width="30" height="11" viewBox="0 0 58 20" fill="none" aria-hidden="true"><circle cx="10" cy="10" r="7" fill="#7ADFFF" stroke="#1E1E1E" stroke-width="2.4"></circle><circle cx="29" cy="10" r="7" fill="#7ADFFF" stroke="#1E1E1E" stroke-width="2.4"></circle><circle cx="48" cy="10" r="7" fill="#7ADFFF" stroke="#1E1E1E" stroke-width="2.4"></circle></svg>`;
+}
+
+const gdgMarqueeOutlines = [
+  ['GDGoC CIT', 'spin'],
+  ['BUILD • LEARN • CONNECT', 'arrow'],
+  ['AI/ML & ROBOTICS', 'quote'],
+  ['WEB & DEVOPS', 'dots'],
+  ['CYBER & BLOCKCHAIN', 'spin'],
+  ['MARKETING & CURATION', 'arrow'],
+  ['SOCIAL & UX', 'quote'],
+  ['CIT BENGALURU', 'dots'],
+];
+
+function gdgMarqueeOutlineGroup(isClone = false) {
+  const cloneAttrs = isClone ? ' gdg-marquee-group--clone" aria-hidden="true' : '"';
+  return `<div class="gdg-marquee-group${cloneAttrs}">${gdgMarqueeOutlines.map(([label, mark]) => `
+    <span class="gdg-marquee-outline-item">
+      <span class="gdg-marquee-outline-text">${label}</span>
+      ${gdgMarqueeDecoration(mark)}
+    </span>`).join('')}
+  </div>`;
+}
+
 function getRosterEntries() {
   return data.TEAMS.flatMap((team) => {
     const roster = data.TEAM_ROSTERS[team.id];
@@ -223,20 +294,16 @@ function renderApp() {
       </section>
 
       <div class="community-marquee" aria-hidden="true">
-        <div class="community-marquee-track">
-          <div class="community-marquee-group">
-            <span>LEARN BY BUILDING</span><i></i>
-            <span>MAKE IDEAS REAL</span><i></i>
-            <span>SHARE WHAT YOU KNOW</span><i></i>
-            <span>GROW TOGETHER</span><i></i>
-            <span>GDG ON CAMPUS · CIT BENGALURU</span><i></i>
+        <div class="gdg-marquee-viewport">
+          <div class="gdg-marquee-track" style="--gdg-marquee-duration:45s;">
+            ${gdgMarqueePillGroup()}
+            ${gdgMarqueePillGroup(true)}
           </div>
-          <div class="community-marquee-group">
-            <span>LEARN BY BUILDING</span><i></i>
-            <span>MAKE IDEAS REAL</span><i></i>
-            <span>SHARE WHAT YOU KNOW</span><i></i>
-            <span>GROW TOGETHER</span><i></i>
-            <span>GDG ON CAMPUS · CIT BENGALURU</span><i></i>
+        </div>
+        <div class="gdg-marquee-viewport">
+          <div class="gdg-marquee-track gdg-marquee-track--reverse" style="--gdg-marquee-duration:30s;">
+            ${gdgMarqueeOutlineGroup()}
+            ${gdgMarqueeOutlineGroup(true)}
           </div>
         </div>
       </div>
