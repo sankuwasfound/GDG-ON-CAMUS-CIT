@@ -1317,3 +1317,94 @@ body.splash-active { overflow: hidden; }
     padding-inline: 18px;
   }
 }
+
+
+/* Compact floating header state after the visitor starts scrolling. */
+.site-header {
+  background: rgba(248, 216, 216, .16);
+  border-bottom-color: rgba(48, 38, 50, .12);
+  box-shadow: none;
+  transition:
+    width .42s cubic-bezier(.2,.75,.25,1),
+    height .42s cubic-bezier(.2,.75,.25,1),
+    top .42s cubic-bezier(.2,.75,.25,1),
+    left .42s cubic-bezier(.2,.75,.25,1),
+    padding .42s cubic-bezier(.2,.75,.25,1),
+    border-radius .42s cubic-bezier(.2,.75,.25,1),
+    background-color .42s ease,
+    border-color .42s ease,
+    box-shadow .42s ease,
+    transform .42s cubic-bezier(.2,.75,.25,1);
+}
+
+.site-header.is-scrolled {
+  top: 12px;
+  left: 50%;
+  right: auto;
+  width: min(1160px, calc(100% - 48px));
+  height: 70px;
+  margin: 0;
+  padding-inline: clamp(20px, 2.6vw, 36px);
+  transform: translateX(-50%);
+  border: 1px solid rgba(28, 38, 54, .08);
+  border-radius: 16px;
+  background: rgba(255, 255, 255, .94);
+  color: #252d3a;
+  box-shadow: 0 12px 34px rgba(29, 39, 55, .12);
+  -webkit-backdrop-filter: blur(20px);
+  backdrop-filter: blur(20px);
+}
+
+.site-header.is-scrolled .main-nav > a:not(.nav-community) {
+  color: rgba(37, 45, 58, .78);
+}
+.site-header.is-scrolled .main-nav > a:not(.nav-community):hover {
+  color: #151c28;
+}
+.site-header.is-scrolled .nav-community {
+  border-color: rgba(37, 45, 58, .22);
+  color: #252d3a;
+}
+.site-header.is-scrolled .nav-community:hover {
+  background: #252d3a;
+  color: #fff;
+}
+.site-header.is-scrolled .menu-toggle {
+  border-color: rgba(37, 45, 58, .2);
+  color: #252d3a;
+}
+
+@media (max-width: 900px) {
+  .site-header.is-scrolled {
+    width: calc(100% - 36px);
+    height: 66px;
+    padding-inline: 18px;
+  }
+  .site-header.is-scrolled .main-nav {
+    top: 60px;
+    background: rgba(255, 255, 255, .97);
+    border-color: rgba(37, 45, 58, .1);
+    box-shadow: 0 18px 42px rgba(29, 39, 55, .15);
+  }
+  .site-header.is-scrolled .main-nav > a:not(.nav-community) {
+    color: #252d3a;
+    border-bottom-color: rgba(37, 45, 58, .1);
+  }
+}
+
+@media (max-width: 650px) {
+  .site-header.is-scrolled {
+    top: 9px;
+    width: calc(100% - 28px);
+    height: 62px;
+    padding-inline: 14px;
+    border-radius: 14px;
+  }
+  .site-header.is-scrolled .main-nav {
+    top: 56px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .site-header { transition: none; }
+}
