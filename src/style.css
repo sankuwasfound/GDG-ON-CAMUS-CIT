@@ -1199,6 +1199,7 @@ body.theme-dark .id-face { border-color: #FFFFFF; }
 .id-accent--red    { --id-accent: #EA4335; --id-accent-fg: #FFFFFF; --id-soft: #FCE8E6; }
 .id-accent--yellow { --id-accent: #FBBC04; --id-accent-fg: #202124; --id-soft: #FEF7E0; }
 .id-accent--purple { --id-accent: #FF64A2; --id-accent-fg: #202124; --id-soft: #FFE4EF; }
+.id-accent--pink   { --id-accent: #FF64A2; --id-accent-fg: #202124; --id-soft: #FFE4EF; }
 
 /* Horizontal VIP Faculty Advisor Badge */
 .faculty-vip {
