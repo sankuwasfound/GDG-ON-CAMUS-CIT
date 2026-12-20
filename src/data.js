@@ -538,7 +538,7 @@ export default {
         {
           "id": "marketing-curation-colead-s-manish",
           "index": "02",
-          "role": "Co-Lead",
+          "role": "Co-Lead · Marketing",
           "teamId": "marketing-curation",
           "name": "S Manish",
           "subtitle": "Marketing & Curation",
@@ -550,8 +550,22 @@ export default {
           }
         },
         {
-          "id": "marketing-curation-spoc-nisha-seenivasan",
+          "id": "marketing-curation-colead-deeksha-subedi",
           "index": "03",
+          "role": "Co-Lead · Sponsorship",
+          "teamId": "marketing-curation",
+          "name": "Deeksha Subedi",
+          "subtitle": "Marketing & Curation",
+          "photoUrl": "/assets/aistudio/deeksha.webp",
+          "accent": "yellow",
+          "socials": {
+            "linkedin": "https://www.linkedin.com/in/deeksha-subedi-777b49312/",
+            "instagram": "https://www.instagram.com/__born_to._.fly/"
+          }
+        },
+        {
+          "id": "marketing-curation-spoc-nisha-seenivasan",
+          "index": "04",
           "role": "SPOC",
           "teamId": "marketing-curation",
           "name": "Nisha Seenivasan",
