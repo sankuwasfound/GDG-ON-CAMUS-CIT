@@ -347,9 +347,13 @@ body.theme-dark .pill-btn.active { background: #4285F4; color: #FFFFFF; }
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
   border-bottom: 2.5px solid var(--card-border);
-  transition: background-color 0.25s ease, box-shadow 0.2s ease;
+  transition: transform 0.25s ease, background-color 0.25s ease, box-shadow 0.2s ease;
 }
 .site-header.is-scrolled { box-shadow: 0 6px 0 rgba(32, 33, 36, 0.08); }
+.site-header.is-hidden {
+  transform: translateY(calc(-100% - 12px));
+  pointer-events: none;
+}
 .header-inner {
   width: min(var(--shell), calc(100% - 40px));
   margin-inline: auto;
