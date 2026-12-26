@@ -866,7 +866,37 @@ document.getElementById('themeToggleBtn')?.addEventListener('click', () => {
 const siteHeader = document.querySelector('.site-header');
 const mainNav = document.querySelector('.main-nav');
 const menuToggle = document.querySelector('.menu-toggle');
-const updateHeader = () => siteHeader?.classList.toggle('is-scrolled', window.scrollY > 28);
+
+let lastScrollY = Math.max(window.scrollY, 0);
+let downwardTravel = 0;
+const HEADER_HIDE_THRESHOLD = 7;
+
+const updateHeader = () => {
+  const currentScrollY = Math.max(window.scrollY, 0);
+  const delta = currentScrollY - lastScrollY;
+
+  siteHeader?.classList.toggle('is-scrolled', currentScrollY > 28);
+
+  if (siteHeader) {
+    if (currentScrollY <= 28 || mainNav?.classList.contains('is-open')) {
+      // Keep the navbar available at the top and while the mobile menu is open.
+      siteHeader.classList.remove('is-hidden');
+      downwardTravel = 0;
+    } else if (delta > 0) {
+      downwardTravel += delta;
+      if (downwardTravel >= HEADER_HIDE_THRESHOLD) {
+        siteHeader.classList.add('is-hidden');
+      }
+    } else if (delta < 0) {
+      // Any upward movement brings the navbar back immediately.
+      downwardTravel = 0;
+      siteHeader.classList.remove('is-hidden');
+    }
+  }
+
+  lastScrollY = currentScrollY;
+};
+
 window.addEventListener('scroll', updateHeader, { passive: true });
 updateHeader();
 
