@@ -139,7 +139,7 @@ export default {
       }
     },
     {
-      "id": "fawaz-hussain",
+      "id": "fawaz-husain",
       "index": "03",
       "role": "Leads Coordinator",
       "name": "Fawaz Husain",
