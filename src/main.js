@@ -866,7 +866,45 @@ document.getElementById('themeToggleBtn')?.addEventListener('click', () => {
 const siteHeader = document.querySelector('.site-header');
 const mainNav = document.querySelector('.main-nav');
 const menuToggle = document.querySelector('.menu-toggle');
-const updateHeader = () => siteHeader?.classList.toggle('is-scrolled', window.scrollY > 28);
+
+let lastScrollY = Math.max(window.scrollY, 0);
+let scrollDirection = 0;
+let directionTravel = 0;
+const HEADER_DIRECTION_THRESHOLD = 6;
+
+const updateHeader = () => {
+  const currentScrollY = Math.max(window.scrollY, 0);
+  const delta = currentScrollY - lastScrollY;
+
+  siteHeader?.classList.toggle('is-scrolled', currentScrollY > 28);
+
+  if (siteHeader) {
+    if (currentScrollY <= 28) {
+      // Keep the navbar visible at the top of the page.
+      siteHeader.classList.remove('is-hidden');
+      scrollDirection = 0;
+      directionTravel = 0;
+    } else if (delta !== 0) {
+      const nextDirection = Math.sign(delta);
+
+      if (nextDirection !== scrollDirection) {
+        scrollDirection = nextDirection;
+        directionTravel = 0;
+      }
+
+      directionTravel += Math.abs(delta);
+
+      // Hide on downward movement; reveal as soon as the user scrolls up.
+      if (directionTravel >= HEADER_DIRECTION_THRESHOLD) {
+        siteHeader.classList.toggle('is-hidden', nextDirection > 0);
+        directionTravel = 0;
+      }
+    }
+  }
+
+  lastScrollY = currentScrollY;
+};
+
 window.addEventListener('scroll', updateHeader, { passive: true });
 updateHeader();
 
