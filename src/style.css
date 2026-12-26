@@ -3616,3 +3616,23 @@ body {
   #people-grid .pass-card-face .pass-role-inline { font-size: .41rem; }
 }
 
+/* Scroll-aware navbar: preserve the existing design, only change visibility. */
+#app .site-header {
+  transition:
+    transform 0.22s ease,
+    top 0.28s ease,
+    width 0.28s ease,
+    margin 0.28s ease,
+    border-radius 0.28s ease,
+    border-color 0.28s ease,
+    opacity 0.28s ease,
+    box-shadow 0.28s ease,
+    background-color 0.28s ease;
+}
+#app .site-header.is-hidden {
+  transform: translateY(calc(-100% - 16px)) !important;
+  pointer-events: none;
+}
+#app .site-header:not(.is-hidden) {
+  transform: translateY(0);
+}
