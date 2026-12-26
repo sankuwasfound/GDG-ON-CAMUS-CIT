@@ -392,7 +392,7 @@ function renderApp() {
   const facultyAdvisor = data.ADVISORS.find((a) => a.id === 'faculty-advisor');
   const studentCounselor = data.ADVISORS.find((a) => a.id === 'shreya-upadhyay');
   const leaderWall = data.CORE_TEAM.map((person) =>
-    person.id === 'fawaz-hussain' ? { ...person, name: 'Fawaz Hussain' } : person
+    person.id === 'fawaz-husain' ? { ...person, name: 'Fawaz Husain' } : person
   );
   const leaderAccents = ['blue', 'green', 'red'];
 
